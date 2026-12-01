@@ -81,7 +81,9 @@
         },
         "meantFor": {
           "label": "Meant for",
-          "hint": "The technologies it suits, one per line (e.g. Python, Next.js, Any frontend framework)."
+          "hint": "The technologies it suits, up to {max} (e.g. Python, Next.js, Any frontend framework). Type one and press Done or Enter.",
+          "done": "Done",
+          "remove": "Remove {item}"
         },
         "highlights": {
           "label": "Highlights",

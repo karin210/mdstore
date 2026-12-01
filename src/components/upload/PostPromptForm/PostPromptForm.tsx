@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/shared/SubmitButton/SubmitButton";
 import { getDescribedBy, PostFormField } from "@/components/upload/PostFormField/PostFormField";
 import { CoauthorPicker } from "@/components/upload/CoauthorPicker/CoauthorPicker";
 import { PostChipField } from "@/components/upload/PostChipField/PostChipField";
+import { PostChipListField } from "@/components/upload/PostChipListField/PostChipListField";
 import { PostListField } from "@/components/upload/PostListField/PostListField";
 import { usePostPreviewSender } from "@/components/upload/usePostPreviewSender/usePostPreviewSender";
 import type { TestedModel } from "@/data/aiModels";
@@ -38,7 +39,7 @@ import styles from "./PostPromptForm.module.css";
 
 type TextField = Exclude<
   PromptPostField,
-  "kind" | "category" | "highlights" | "usageSteps" | "file" | "outputExamples" | "coauthors"
+  "kind" | "category" | "meantFor" | "highlights" | "usageSteps" | "file" | "outputExamples" | "coauthors"
 >;
 type IssueMap = Partial<Record<PromptPostField, ValidationIssue>>;
 
@@ -397,7 +398,21 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
       </fieldset>
 
       <fieldset className={styles.group}>
-        {renderTextField("meantFor", { multiline: true })}
+        <PostChipListField
+          id={getFieldId("meantFor")}
+          label={t("fields.meantFor.label")}
+          hint={t("fields.meantFor.hint", { max: LIST_LIMITS.meantFor.max })}
+          guidance_text={getGuidanceText("meantFor")}
+          // The form keeps one item per line, the format the validation and the server read.
+          items={form.getValue("meantFor").split("\n").filter(Boolean)}
+          max_items={LIST_LIMITS.meantFor.max}
+          item_max_length={LIST_LIMITS.meantFor.itemMax}
+          done_label={t("fields.meantFor.done")}
+          get_remove_label={(item) => t("fields.meantFor.remove", { item })}
+          control_state={getControlState("meantFor")}
+          on_change={(items) => updateField("meantFor", items.join("\n"))}
+          on_leave={() => leaveField("meantFor")}
+        />
         <PostListField
           id={getFieldId("highlights")}
           label={t("fields.highlights.label")}

@@ -81,7 +81,9 @@
         },
         "meantFor": {
           "label": "Pensado para",
-          "hint": "Las tecnologías a las que se adapta, una por línea (p. ej. Python, Next.js, Cualquier framework de frontend)."
+          "hint": "Las tecnologías a las que se adapta, hasta {max} (p. ej. Python, Next.js, Cualquier framework de frontend). Escribe una y pulsa Listo o Intro.",
+          "done": "Listo",
+          "remove": "Quitar {item}"
         },
         "highlights": {
           "label": "Puntos destacados",
