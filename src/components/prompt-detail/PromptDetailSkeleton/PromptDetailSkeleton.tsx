@@ -55,6 +55,10 @@ export function PromptDetailSkeleton(): ReactElement {
           <SkeletonBlock width="9rem" height="var(--text-xl)" />
         </div>
 
+        <div className={styles.performance}>
+          <SkeletonBlock width="14rem" height="var(--text-xl)" />
+        </div>
+
         <div className={styles.preview}>
           <SkeletonBlock width="9rem" height="var(--text-xl)" />
           <SkeletonBlock height="16rem" />

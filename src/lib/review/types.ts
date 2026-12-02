@@ -49,6 +49,8 @@ export interface Revision {
   output_examples: { path: string; caption: string }[];
   content: string;
   preview_line_count: number;
+  /** The version the staff tested this revision as (e.g. "3.1"), set when they publish its runs; null before. */
+  version: string | null;
 }
 
 export interface Review {

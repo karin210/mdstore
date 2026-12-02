@@ -1,5 +1,6 @@
 import type { PromptListing } from "@/data/prompts";
 import type { PromptRating } from "@/lib/rating";
+import type { TestSummary } from "@/lib/testRuns/testRuns";
 
 /**
  * Everything /prompts/[slug] shows about one prompt, whatever its source: a catalogue listing
@@ -24,13 +25,21 @@ export interface PromptView extends Omit<PromptListing, "slug"> {
   isPosted?: boolean;
   /** Readers' stars; only posted prompts can be rated, so catalogue listings have none. */
   rating?: PromptRating;
+  /**
+   * What the staff measured when testing the live revision (see src/lib/testRuns/testRuns.ts); null when no run
+   * counts yet. Catalogue listings and the upload preview have none.
+   */
+  test_summary?: TestSummary | null;
 }
 
 /**
  * What the listing block (PromptListing) shows. The page around it keeps the rest: the review notice, the
- * posted flag, the version, and the category id (the listing takes its label, already translated).
+ * posted flag and the category id (the listing takes its label, already translated).
  */
-export type PromptListingView = Omit<PromptView, "category" | "reviewStatus" | "isPosted" | "version">;
+export type PromptListingView = Omit<PromptView, "category" | "reviewStatus" | "isPosted" | "version"> & {
+  /** The published version (e.g. "3.1"); null while the listing isn't public: a pending post, the upload preview. */
+  version: string | null;
+};
 
 /**
  * The parts of a listing the upload preview leaves blank (keeping their space) while the author hasn't filled

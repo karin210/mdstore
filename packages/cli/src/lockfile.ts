@@ -2,7 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { is_kind, is_tool, type Kind, type Tool } from "./kinds.js";
 import { resolve_inside_root } from "./paths.js";
-import { is_positive_integer, is_sha256, is_valid_slug } from "./validation.js";
+import { is_sha256, is_valid_slug } from "./validation.js";
+import { read_version } from "./version.js";
 
 /**
  * mdstore.lock.json at the project root: what `add` installed, so `list`, `outdated` and `update`
@@ -11,7 +12,8 @@ import { is_positive_integer, is_sha256, is_valid_slug } from "./validation.js";
 export const lockfile_name = "mdstore.lock.json";
 
 export interface LockEntry {
-  version: number;
+  /** The installed version, e.g. "3.1"; lockfiles written before versions were text hold a whole number. */
+  version: string;
   /** SHA-256 of the file as written to `path`, to notice local edits before an update. */
   sha256: string;
   /** Project-relative path of the installed file, with `/` separators. */
@@ -47,14 +49,15 @@ function parse_entry(slug: string, value: unknown): LockEntry {
   };
   if (typeof value !== "object" || value === null) return fail("is not an object");
   const entry = value as Record<string, unknown>;
-  if (!is_positive_integer(entry.version)) fail("has an invalid version");
+  const version = read_version(entry.version);
+  if (version === null) fail("has an invalid version");
   if (!is_sha256(entry.sha256)) fail("has an invalid sha256");
   if (!is_safe_relative(entry.path)) fail("has a path outside the project");
   if (!is_kind(entry.kind)) fail("has an unknown kind");
   if (!is_tool(entry.tool)) fail("has an unknown tool");
 
   const parsed: LockEntry = {
-    version: entry.version as number,
+    version: version as string,
     sha256: entry.sha256 as string,
     path: entry.path as string,
     kind: entry.kind as Kind,

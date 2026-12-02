@@ -37,11 +37,11 @@ Four parts, each in its own place:
 
 ## 1. Data: kind and version
 
-| Field     | Values                                | Where it is set                                                                     | What it is for                                   |
-| --------- | ------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `kind`    | `prompt`, `skill`, `agent`            | Catalogue: `prompts.ts`. Posts: the "Type" upload field (a revision can change it). | Decides how a developer gets the file.           |
-| `version` | Integer from 1                        | Catalogue: by hand in `prompts.ts`. Posts: always 1 for now.                        | Lets `outdated` and `update` spot newer files.   |
-| `sha256`  | Hex SHA-256 of the file's UTF-8 bytes | Computed by the API on each request, never stored.                                  | Lets the CLI verify a download and detect edits. |
+| Field     | Values                                | Where it is set                                                                            | What it is for                                   |
+| --------- | ------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `kind`    | `prompt`, `skill`, `agent`            | Catalogue: `prompts.ts`. Posts: the "Type" upload field (a revision can change it).        | Decides how a developer gets the file.           |
+| `version` | Tested version: `1`, `3.1`, `3.1.2`   | Catalogue: by hand in `prompts.ts`. Posts: from the staff's test publish (`test-data.md`). | Lets `outdated` and `update` spot newer files.   |
+| `sha256`  | Hex SHA-256 of the file's UTF-8 bytes | Computed by the API on each request, never stored.                                         | Lets the CLI verify a download and detect edits. |
 
 - **prompt:** text a developer copies or downloads and uses in a session (every catalogue file today). The CLI doesn't install it.
 - **skill:** a file the agent loads on its own when a task matches it; the CLI writes it to the agent's skills folder. A skill is one `SKILL.md` for now; one that carries more files (a folder) is not supported yet (see `docs/cli-pending.md`).
@@ -135,14 +135,14 @@ A listing whose `kind` changed is updated in place with a warning; `add` again m
 - **One repo.** The API and the CLI change together, and they must agree on slugs, file names and kinds. As a workspace, one commit changes both, CI tests both, and tests catch drift between them.
 - **Zero runtime dependencies.** `npx` downloads the CLI on every first run, and each dependency is something to audit. Node 24 already has everything needed.
 - **The hash is computed, not stored.** It can never drift from the file it describes. The cost is one hash per request, negligible for files of a few kilobytes.
-- **Versions are integers, bumped by hand.** Simple to read in the lockfile and in `outdated`. A content hash would bump automatically, but it would also call a whitespace fix a new version; that trade-off can be revisited (see `docs/cli-pending.md`).
+- **Versions are the tested versions** (1 to 3 dot-separated numbers, e.g. `3.1`), compared part by part as numbers (`packages/cli/src/version.ts`, the same rule as `version_parts()` in the database), so the version a developer sees is the one the staff tested. Lockfiles and servers from before (whole numbers) still read: `2` is the version `"2"`. A content hash would change automatically, but it would also call a whitespace fix a new version.
 - **English-only API.** The CLI's output is English, and one locale means one answer per URL. There are no `Cache-Control` headers yet (see `docs/cli-pending.md`).
 
 ## Common changes
 
 ### Changing a catalogue file
 
-Edit the file in `content/prompts/`, then in the same commit raise that listing's `version` by one in `src/data/prompts.ts` (and update `lineCount`, `context_tokens` and `excerpt` as usual). Nothing checks the bump: forgetting it means installed copies never see the change.
+Edit the file in `content/prompts/`, then in the same commit raise that listing's `version` in `src/data/prompts.ts` to the version you tested (and update `lineCount`, `context_tokens` and `excerpt` as usual). Nothing checks the bump: forgetting it means installed copies never see the change.
 
 ### Adding a kind
 

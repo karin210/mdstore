@@ -234,6 +234,24 @@ export async function decide_review(
   return { status: "ok" };
 }
 
+/**
+ * An admin chooses which test runs of a revision count in its figures (the others are left out, not deleted).
+ * The listing shows the live revision's runs, so it is refreshed too.
+ */
+export async function set_test_runs_included(
+  revision_id: string,
+  included_ids: string[],
+  slug: string,
+): Promise<ReviewActionResult> {
+  const result = await call_function<null>("reviews.setTestRunsIncluded", "set_test_runs_included", {
+    p_revision_id: revision_id,
+    p_included_ids: included_ids,
+  });
+  if (result.status !== "ok") return result;
+  refresh_public_post(slug);
+  return { status: "ok" };
+}
+
 /** The owner withdraws the review in progress. */
 export async function withdraw_review(review_id: string): Promise<ReviewActionResult> {
   const result = await call_function<null>("reviews.withdraw", "withdraw_review", { p_review_id: review_id });

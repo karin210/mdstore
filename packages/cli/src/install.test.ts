@@ -15,7 +15,7 @@ const details: PromptDetails = {
   tagline: "Rules",
   category: "code-conventions",
   kind: "skill",
-  version: 1,
+  version: "1",
   priceUsd: 0,
   fileName: "global.md",
   author: "@mdstore",
@@ -54,7 +54,7 @@ describe("install_prompt", () => {
     expect(read(".claude/skills/global/SKILL.md")).toBe(content);
     expect(result.wrote_file).toBe(true);
     expect(result.entry).toEqual({
-      version: 1,
+      version: "1",
       sha256: sha256_hex(content),
       path: ".claude/skills/global/SKILL.md",
       kind: "skill",
@@ -98,12 +98,12 @@ describe("install_prompt over an existing file", () => {
       input({
         plan,
         content: next,
-        details: { ...details, version: 2, sha256: sha256_hex(next) },
+        details: { ...details, version: "3.1", sha256: sha256_hex(next) },
         previous: first.entry,
       }),
     );
     expect(read(plan.file)).toBe(next);
-    expect(result.entry.version).toBe(2);
+    expect(result.entry.version).toBe("3.1");
   });
 });
 

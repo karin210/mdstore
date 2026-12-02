@@ -13,6 +13,7 @@
     "purchase": {
       "title": "Get this file",
       "author": "Author",
+      "version": "Version",
       "length": "Length",
       "category": "Category",
       "context": "Context",
@@ -31,17 +32,28 @@
     },
     "models": {
       "title": "Tested with",
-      "note": "The specific models {fileName} was tested against, by family. The recommended ones gave the best results.",
+      "note": "The agents, models and effort the mdstore team ran {fileName} with in its test runs.",
       "empty": "The mdstore team hasn't tested this prompt yet.",
-      "recommended": "Recommended",
-      "table": {
-        "caption": "Cost by model, in US dollars per one million tokens",
+      "setups": {
+        "caption": "Agents, models and effort it was tested with",
+        "agent": "Agent",
         "model": "Model",
-        "input": "Input",
-        "output": "Output"
-      },
-      "tools": "Tools",
-      "toolsOnly": "The AI coding tools the mdstore team tested {fileName} with. Specific models are on their way."
+        "effort": "Effort",
+        "noEffort": "—"
+      }
+    },
+    "performance": {
+      "title": "Usage and performance",
+      "note": "What {fileName} took in the mdstore team's {runs, plural, one {test run} other {# test runs}}, on average.",
+      "empty": "The mdstore team hasn't measured {fileName} in a test run yet.",
+      "staticSize": "Static size",
+      "contextGrowth": "Context it adds",
+      "totalTokens": "Tokens processed",
+      "runTime": "Run time",
+      "runTimeValue": "{min} – {max} (average {average})",
+      "tokens": "~{count} tokens",
+      "minutes": "{count, number} min",
+      "figuresNote": "Static size is the file once loaded, estimated from its length. Context it adds is how much the run grew the agent's context; tokens processed counts every token read and written, including cache reads. Run time includes the time spent answering the prompt's questions."
     },
     "preview": {
       "title": "The file",
@@ -78,6 +90,7 @@
         "highlights": "Highlights",
         "outputExamples": "Output examples",
         "testedModels": "Tested with",
+        "usagePerformance": "Usage and performance",
         "preview": "The file",
         "usage": "Suggested use",
         "ratings": "Ratings"

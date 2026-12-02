@@ -1,4 +1,5 @@
 import { is_kind, type Kind } from "./kinds.js";
+import { read_version } from "./version.js";
 
 /**
  * Shapes the CLI accepts from the command line and the API. The slug and file-name patterns are the
@@ -22,10 +23,6 @@ export function is_sha256(value: unknown): value is string {
   return typeof value === "string" && sha256_pattern.test(value);
 }
 
-export function is_positive_integer(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
-}
-
 /** One prompt in GET /api/v1/prompts. */
 export interface PromptSummary {
   slug: string;
@@ -33,7 +30,8 @@ export interface PromptSummary {
   tagline: string;
   category: string;
   kind: Kind;
-  version: number;
+  /** The tested version, e.g. "3.1" (see version.ts). */
+  version: string;
   priceUsd: number;
   fileName: string;
   author: string;
@@ -62,12 +60,13 @@ function read_string(record: Record<string, unknown>, key: string): string {
 
 export function parse_prompt_summary(value: unknown): PromptSummary {
   if (!is_record(value)) throw new InvalidResponseError("a prompt is not an object");
-  const { slug, kind, version, priceUsd, fileName } = value;
+  const { slug, kind, priceUsd, fileName } = value;
+  const version = read_version(value.version);
   if (!is_valid_slug(slug)) throw new InvalidResponseError(`invalid slug ${JSON.stringify(slug)}`);
   if (!is_kind(kind)) {
     throw new InvalidResponseError(`"${slug}" has kind ${JSON.stringify(kind)}, which needs a newer mdstore CLI`);
   }
-  if (!is_positive_integer(version)) throw new InvalidResponseError(`"${slug}" has an invalid version`);
+  if (version === null) throw new InvalidResponseError(`"${slug}" has an invalid version`);
   if (typeof priceUsd !== "number" || priceUsd < 0) throw new InvalidResponseError(`"${slug}" has an invalid price`);
   if (!is_valid_file_name(fileName)) throw new InvalidResponseError(`"${slug}" has an invalid file name`);
   return {

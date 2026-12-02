@@ -45,10 +45,11 @@ export interface PromptListing {
   /** How a developer gets the file; see prompt_kinds. */
   kind: PromptKind;
   /**
-   * Starts at 1. Bump it by hand, by one, in the same commit that changes the file in content/prompts/:
-   * the CLI compares it with its lockfile to find updates, so an unbumped change never reaches users.
+   * The version the staff tested, shown on the listing: one to three dot-separated numbers, e.g. "3.1". Raise it
+   * by hand in the same commit that changes the file in content/prompts/: the CLI compares it, part by part, with
+   * its lockfile to find updates, so an unchanged version never reaches users.
    */
-  version: number;
+  version: string;
   author: string;
   priceUsd: number;
   lineCount: number;

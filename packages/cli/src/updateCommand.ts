@@ -4,6 +4,7 @@ import { hash_file, IntegrityError } from "./hash.js";
 import { install_prompt, InstallCancelledError } from "./install.js";
 import { lockfile_name, read_lockfile, write_lockfile, type Lockfile } from "./lockfile.js";
 import { resolve_inside_root } from "./paths.js";
+import { compare_versions } from "./version.js";
 
 type UpdateOutcome = "updated" | "current" | "skipped";
 
@@ -27,7 +28,7 @@ async function update_one(
     }
     throw error;
   }
-  if (details.version <= entry.version) {
+  if (compare_versions(details.version, entry.version) <= 0) {
     log(`${slug}: up to date (v${entry.version}).`);
     return "current";
   }

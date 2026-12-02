@@ -37,6 +37,7 @@
       "conversation": "Conversation",
       "file": "File",
       "changes": "Changes",
+      "tests": "Tests",
       "revise": "Push a new version"
     },
     "history": {
@@ -95,7 +96,10 @@
       "messageHint": "Required unless you approve. The authors read it in the conversation.",
       "messageRequired": "Explain what needs to change.",
       "submit": "Submit review",
-      "busy": "Submitting…"
+      "busy": "Submitting…",
+      "untested": "Revision {number} has no test data yet, so the listing won't show usage and performance. Publish the runs with publish-prompt-test first, or approve anyway.",
+      "approveUntested": "Approve without test data",
+      "cancelUntested": "Cancel"
     },
     "file": {
       "revisionsLabel": "Revisions in this review",
@@ -271,6 +275,31 @@
         "none": "Pick at least one suggestion.",
         "overlap": "Two of the chosen suggestions change the same lines. Apply one, then answer the other."
       }
+    },
+    "tests": {
+      "title": "Tests of revision {number}",
+      "empty": "The mdstore team hasn't published test runs for this revision yet.",
+      "commandLead": "Publish them from the mdstore-tests folder once the version is tested:",
+      "lead": "What the listing will show for revision {number} once it is live, from the runs that count.",
+      "version": "Tested as version {version}. Approving revision {number} publishes the listing as version {version}.",
+      "noVersion": "These runs were published without a version, so approving keeps the listing's current version. Publish them again with the script to set it.",
+      "chooseLead": "Uncheck a run to leave it out of the figures (for example a broken run). It stays listed and can be counted again.",
+      "table": {
+        "caption": "{count, plural, one {# test run} other {# test runs}}",
+        "counts": "Counts",
+        "countsLabel": "Count {test} in the figures",
+        "test": "Test",
+        "setup": "Agent and model",
+        "date": "Date",
+        "contextGrowth": "Context added",
+        "totalTokens": "Tokens processed",
+        "runTime": "Run time",
+        "leftOut": "Left out of the figures"
+      },
+      "minutes": "{count, number} min",
+      "save": "Save",
+      "saving": "Saving…",
+      "unchanged": "Nothing changed: check or uncheck a run first."
     }
   }
 }

@@ -13,6 +13,7 @@
     "purchase": {
       "title": "Consigue este archivo",
       "author": "Autor",
+      "version": "Versión",
       "length": "Longitud",
       "category": "Categoría",
       "context": "Contexto",
@@ -31,17 +32,28 @@
     },
     "models": {
       "title": "Probado con",
-      "note": "Los modelos concretos con los que se probó {fileName}, por familia. Los recomendados dieron los mejores resultados.",
+      "note": "Los agentes, modelos y esfuerzo con los que el equipo de mdstore ejecutó {fileName} en sus pruebas.",
       "empty": "El equipo de mdstore aún no ha probado este prompt.",
-      "recommended": "Recomendado",
-      "table": {
-        "caption": "Coste por modelo, en dólares estadounidenses por millón de tokens",
+      "setups": {
+        "caption": "Agentes, modelos y esfuerzo con los que se probó",
+        "agent": "Agente",
         "model": "Modelo",
-        "input": "Entrada",
-        "output": "Salida"
-      },
-      "tools": "Herramientas",
-      "toolsOnly": "Las herramientas de IA para programar con las que el equipo de mdstore probó {fileName}. Los modelos concretos llegarán pronto."
+        "effort": "Esfuerzo",
+        "noEffort": "—"
+      }
+    },
+    "performance": {
+      "title": "Uso y rendimiento",
+      "note": "Lo que consumió {fileName} en {runs, plural, one {la prueba} other {las # pruebas}} del equipo de mdstore, de media.",
+      "empty": "El equipo de mdstore aún no ha medido {fileName} en una prueba.",
+      "staticSize": "Tamaño estático",
+      "contextGrowth": "Contexto que añade",
+      "totalTokens": "Tokens procesados",
+      "runTime": "Duración",
+      "runTimeValue": "{min} – {max} (media {average})",
+      "tokens": "~{count} tokens",
+      "minutes": "{count, number} min",
+      "figuresNote": "El tamaño estático es el archivo una vez cargado, estimado a partir de su longitud. El contexto que añade es cuánto creció el contexto del agente en la ejecución; los tokens procesados cuentan cada token leído y escrito, incluidas las lecturas de caché. La duración incluye el tiempo dedicado a responder las preguntas del prompt."
     },
     "preview": {
       "title": "El archivo",
@@ -78,6 +90,7 @@
         "highlights": "Puntos clave",
         "outputExamples": "Ejemplos de resultados",
         "testedModels": "Probado con",
+        "usagePerformance": "Uso y rendimiento",
         "preview": "El archivo",
         "usage": "Uso sugerido",
         "ratings": "Valoraciones"

@@ -1,0 +1,83 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.command {
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  overflow-x: auto;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.caption {
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+  text-align: start;
+  caption-side: top;
+}
+
+.table th,
+.table td {
+  padding: var(--space-xs) var(--space-sm);
+  border-top: 0.0625rem solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A run the staff left out stays listed, dimmed, so it can be counted again */
+.table tr[data-included="false"] {
+  color: var(--color-ink-muted);
+}
+
+.checkbox {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.testId {
+  display: block;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+}

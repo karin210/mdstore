@@ -18,8 +18,8 @@ const hash = "a".repeat(64);
 const sample: Lockfile = {
   version: 1,
   prompts: {
-    modals: { version: 2, sha256: hash, path: ".claude/agents/modals.md", kind: "agent", tool: "claude" },
-    global: { version: 1, sha256: hash, path: ".claude/skills/global/SKILL.md", kind: "skill", tool: "claude" },
+    modals: { version: "3.1", sha256: hash, path: ".claude/agents/modals.md", kind: "agent", tool: "claude" },
+    global: { version: "1", sha256: hash, path: ".claude/skills/global/SKILL.md", kind: "skill", tool: "claude" },
   },
 };
 
@@ -37,7 +37,7 @@ describe("serialize_lockfile / parse_lockfile", () => {
     ["no prompts object", JSON.stringify({ version: 1 })],
     ["a bad slug", JSON.stringify({ version: 1, prompts: { "../x": sample.prompts.global } })],
     ["a bad hash", JSON.stringify({ version: 1, prompts: { a: { ...sample.prompts.global, sha256: "nope" } } })],
-    ["version 0", JSON.stringify({ version: 1, prompts: { a: { ...sample.prompts.global, version: 0 } } })],
+    ["a bad version", JSON.stringify({ version: 1, prompts: { a: { ...sample.prompts.global, version: "v3.1" } } })],
     [
       "an unknown kind",
       JSON.stringify({ version: 1, prompts: { a: { ...sample.prompts.global, kind: "instructions" } } }),
@@ -47,6 +47,11 @@ describe("serialize_lockfile / parse_lockfile", () => {
     ["an absolute path", JSON.stringify({ version: 1, prompts: { a: { ...sample.prompts.global, path: "/etc/a" } } })],
   ])("rejects %s", (_label, text) => {
     expect(() => parse_lockfile(text)).toThrow(LockfileError);
+  });
+
+  it("reads a whole-number version from an older lockfile as text", () => {
+    const text = JSON.stringify({ version: 1, prompts: { global: { ...sample.prompts.global, version: 2 } } });
+    expect(parse_lockfile(text).prompts.global?.version).toBe("2");
   });
 });
 

@@ -7,6 +7,7 @@ import { estimate_context_tokens } from "@/lib/estimateContextTokens";
 import type { PromptView } from "@/lib/promptView";
 import { to_prompt_rating } from "@/lib/rating";
 import { splitFileLines } from "@/lib/splitFileLines";
+import { summarize_test_runs, TEST_RUN_COLUMNS, type TestRun } from "@/lib/testRuns/testRuns";
 import { to_output_examples } from "@/server/prompts/outputExamples";
 import { POSTED_PROMPTS_TABLE, SLUG_PATTERN } from "@/server/prompts/postedPromptsTable";
 import { createPublicSupabase } from "@/server/supabase/publicClient";
@@ -27,7 +28,8 @@ export interface PostedPromptRow {
   summary: string;
   category: PromptCategory;
   kind: PromptKind;
-  version: number;
+  /** The tested version of the live revision, e.g. "3.1" ('1' until one is published); see the tested-version migration. */
+  version: string;
   meant_for: string[];
   highlights: string[];
   usage_steps: string[];
@@ -42,12 +44,18 @@ export interface PostedPromptRow {
   /** Rating totals, kept by rate_prompt() (see the ratings migration). */
   rating_count: number;
   rating_sum: number;
+  /** The approved revision the listing shows; null while the post has never been approved. */
+  live_revision_id: string | null;
+  /**
+   * Test runs the reader may see (embedded from prompt_test_runs): visitors get the live revision's only, authors
+   * and admins every revision's, so toPromptView keeps the live revision's.
+   */
+  prompt_test_runs: TestRun[] | null;
   /** The byline: the owner and co-authors with their usernames (embedded from post_authors). */
   post_authors: { role: "owner" | "coauthor"; joined_at: string; profiles: { username: string } | null }[];
 }
 
-export const DETAIL_COLUMNS =
-  "slug, file_name, author_handle, title, tagline, summary, category, kind, version, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, post_authors(role, joined_at, profiles(username))";
+export const DETAIL_COLUMNS = `slug, file_name, author_handle, title, tagline, summary, category, kind, version, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, live_revision_id, prompt_test_runs!prompt_test_runs_post_id_fkey(${TEST_RUN_COLUMNS}), post_authors(role, joined_at, profiles(username))`;
 
 /** What a list of posted prompts shows (GET /api/v1/prompts): no file content. */
 export type PostedPromptSummaryRow = Pick<
@@ -110,6 +118,9 @@ export function toPromptView(row: PostedPromptRow): PromptView {
     fullMarkdown: row.content,
     isPosted: true,
     rating: to_prompt_rating(row.rating_count, row.rating_sum),
+    test_summary: summarize_test_runs(
+      (row.prompt_test_runs ?? []).filter((run) => run.revision_id === row.live_revision_id),
+    ),
   };
 }
 

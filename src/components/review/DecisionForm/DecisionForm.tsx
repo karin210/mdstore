@@ -17,6 +17,8 @@ interface DecisionFormProps {
   review_id: string;
   slug: string;
   latest_revision_number: number;
+  /** How many test runs of the latest revision count; approving with none asks for a second click. */
+  latest_revision_test_runs: number;
   /** A new post's review (rejecting closes the post) rather than a change to a live one. */
   is_first_review: boolean;
 }
@@ -26,6 +28,7 @@ export function DecisionForm({
   review_id,
   slug,
   latest_revision_number,
+  latest_revision_test_runs,
   is_first_review,
 }: DecisionFormProps): ReactElement {
   const t = useTranslations("review");
@@ -34,7 +37,10 @@ export function DecisionForm({
   const [message, set_message] = useState("");
   const [guidance, set_guidance] = useState("");
   const [error_message, set_error_message] = useState("");
+  // Approving a revision with no test data takes a second, explicit click (instead of a browser confirm dialog).
+  const [is_confirming_untested, set_confirming_untested] = useState(false);
   const [is_sending, start_sending] = useTransition();
+  const needs_untested_confirmation = decision === "approved" && latest_revision_test_runs === 0;
 
   function hint_for(option: Decision): string {
     if (option === "approved") return t("decision.hints.approved", { number: latest_revision_number });
@@ -61,6 +67,11 @@ export function DecisionForm({
       document.getElementById("decision-message")?.focus();
       return;
     }
+    if (needs_untested_confirmation && !is_confirming_untested) {
+      set_confirming_untested(true);
+      return;
+    }
+    set_confirming_untested(false);
     start_sending(async () => show_result(await decide_review(review_id, decision, message_trimmed, slug)));
   }
 
@@ -85,6 +96,7 @@ export function DecisionForm({
               onChange={() => {
                 set_decision(option);
                 set_guidance("");
+                set_confirming_untested(false);
               }}
             />
             <span>
@@ -120,9 +132,25 @@ export function DecisionForm({
           {guidance}
         </p>
       </div>
+      {needs_untested_confirmation && is_confirming_untested && (
+        <p className={styles.untested} role="status">
+          {t("decision.untested", { number: latest_revision_number })}
+        </p>
+      )}
       {error_message && <FormAlert tone="error">{error_message}</FormAlert>}
-      <div>
-        <SubmitButton label={t("decision.submit")} busyLabel={t("decision.busy")} isBusy={is_sending} />
+      <div className={review_styles.formActions}>
+        <SubmitButton
+          label={
+            needs_untested_confirmation && is_confirming_untested ? t("decision.approveUntested") : t("decision.submit")
+          }
+          busyLabel={t("decision.busy")}
+          isBusy={is_sending}
+        />
+        {needs_untested_confirmation && is_confirming_untested && (
+          <button type="button" className={review_styles.textButton} onClick={() => set_confirming_untested(false)}>
+            {t("decision.cancelUntested")}
+          </button>
+        )}
       </div>
     </form>
   );

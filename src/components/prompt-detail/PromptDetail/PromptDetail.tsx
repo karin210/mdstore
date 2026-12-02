@@ -52,7 +52,8 @@ export async function PromptDetail({ params }: PromptDetailProps): Promise<React
       )}
 
       <PromptListing
-        prompt={prompt}
+        // A post that isn't public has no published version yet; its own (1) would mislead.
+        prompt={{ ...prompt, version: prompt.reviewStatus ? null : prompt.version }}
         category_label={tPrompts(`categories.${prompt.category}`)}
         ratings={
           prompt.rating ? (

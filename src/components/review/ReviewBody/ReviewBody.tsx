@@ -11,10 +11,12 @@ import { review_href, REVIEW_TABS, type ReviewTab } from "@/components/review/re
 import { RevisionChanges } from "@/components/review/RevisionChanges/RevisionChanges";
 import { RevisionFile } from "@/components/review/RevisionFile/RevisionFile";
 import { SuggestionBatch, type BatchSuggestion } from "@/components/review/SuggestionBatch/SuggestionBatch";
+import { TestRunsPanel } from "@/components/review/TestRunsPanel/TestRunsPanel";
 import { ReviewTimeline } from "@/components/review/ReviewTimeline/ReviewTimeline";
 import { WithdrawButton } from "@/components/review/WithdrawButton/WithdrawButton";
 import { PostPromptForm } from "@/components/upload/PostPromptForm/PostPromptForm";
 import { to_tested_models } from "@/data/aiModels";
+import { estimate_context_tokens } from "@/lib/estimateContextTokens";
 import { Link } from "@/i18n/navigation";
 import { output_example_url } from "@/lib/outputExamples";
 import { get_review_revisions } from "@/lib/review/reviewView";
@@ -74,7 +76,15 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
   const requested_tab = read_tab(query.tab);
   const tab: ReviewTab = requested_tab === "revise" && !can_revise ? "conversation" : requested_tab;
   const is_first_review = review.base_revision_id === null && review.number === 1;
-  const tabs: ReviewTab[] = can_revise ? [...REVIEW_TABS] : ["conversation", "file", "changes"];
+  const tabs: ReviewTab[] = can_revise ? [...REVIEW_TABS] : ["conversation", "file", "changes", "tests"];
+  // Tabs that show one revision, so they keep the revision picker and the selected revision.
+  const is_revision_tab = (tab_name: ReviewTab): boolean =>
+    tab_name === "file" || tab_name === "changes" || tab_name === "tests";
+  const selected_test_runs = data.test_runs.filter((run) => run.revision_id === selected_revision.id);
+  const latest_review_revision = review_revisions[review_revisions.length - 1];
+  const latest_counted_runs = data.test_runs.filter(
+    (run) => run.revision_id === latest_review_revision.id && run.included,
+  ).length;
   const can_comment_on_lines = can_take_part && is_active && viewer.username !== null;
   // Suggestions are answered by the post's authors only, admins included only when they are one.
   const can_answer = is_author && is_active && viewer.username !== null;
@@ -165,7 +175,7 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                     href={review_href(post.slug, {
                       review: is_latest ? undefined : review.number,
                       tab: tab_name,
-                      revision: tab_name === "file" || tab_name === "changes" ? selected_revision.number : undefined,
+                      revision: is_revision_tab(tab_name) ? selected_revision.number : undefined,
                     })}
                     aria-current={tab === tab_name ? "page" : undefined}
                   >
@@ -176,7 +186,7 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
             </ul>
           </nav>
 
-          {(tab === "file" || tab === "changes") && review_revisions.length > 1 && (
+          {is_revision_tab(tab) && review_revisions.length > 1 && (
             <nav aria-label={t("file.revisionsLabel")}>
               <ul className={styles.revisionPicker}>
                 {review_revisions.map((revision, index) => (
@@ -224,7 +234,8 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                 <DecisionForm
                   review_id={review.id}
                   slug={post.slug}
-                  latest_revision_number={review_revisions[review_revisions.length - 1].number}
+                  latest_revision_number={latest_review_revision.number}
+                  latest_revision_test_runs={latest_counted_runs}
                   is_first_review={is_first_review}
                 />
               )}
@@ -289,6 +300,21 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                 comments={line_comments}
                 can_comment={can_comment_on_lines}
                 can_answer={can_answer}
+              />
+            </section>
+          )}
+
+          {tab === "tests" && (
+            <section className={styles.panel} aria-label={t("tabs.tests")}>
+              <TestRunsPanel
+                slug={post.slug}
+                revision_id={selected_revision.id}
+                revision_number={selected_revision.number}
+                version={selected_revision.version}
+                file_name={selected_revision.file_name}
+                static_tokens={estimate_context_tokens(selected_revision.content)}
+                runs={selected_test_runs}
+                can_choose={viewer.is_admin}
               />
             </section>
           )}

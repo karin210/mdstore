@@ -2,6 +2,7 @@ import { ApiError } from "./api.js";
 import type { CommandContext } from "./context.js";
 import { lockfile_name, read_lockfile } from "./lockfile.js";
 import { format_table } from "./table.js";
+import { compare_versions } from "./version.js";
 
 /** `mdstore outdated`: compares each installed prompt's version with the latest one on mdstore. */
 export async function outdated_command(context: CommandContext): Promise<void> {
@@ -18,7 +19,7 @@ export async function outdated_command(context: CommandContext): Promise<void> {
     const installed = lock.prompts[slug]!.version;
     try {
       const latest = (await context.client.get_prompt(slug)).version;
-      const is_outdated = latest > installed;
+      const is_outdated = compare_versions(latest, installed) > 0;
       if (is_outdated) outdated_count += 1;
       rows.push([slug, `v${installed}`, `v${latest}`, is_outdated ? "update available" : "up to date"]);
     } catch (error) {

@@ -6,6 +6,7 @@ import { MarkdownFile } from "@/components/prompt-detail/MarkdownFile/MarkdownFi
 import { OutputExamples } from "@/components/prompt-detail/OutputExamples/OutputExamples";
 import { RatingSummary } from "@/components/prompt-detail/RatingSummary/RatingSummary";
 import { TestedModels } from "@/components/prompt-detail/TestedModels/TestedModels";
+import { UsagePerformance } from "@/components/prompt-detail/UsagePerformance/UsagePerformance";
 import { downloadHref, isFree } from "@/data/prompts";
 import type { Locale } from "@/i18n/routing";
 import { formatPrice } from "@/lib/formatPrice";
@@ -123,6 +124,12 @@ export function PromptListing({
             <dt>{t("purchase.author")}</dt>
             <dd>{prompt.author}</dd>
           </div>
+          {prompt.version !== null && (
+            <div>
+              <dt>{t("purchase.version")}</dt>
+              <dd>{prompt.version}</dd>
+            </div>
+          )}
           <div>
             <dt>{t("purchase.length")}</dt>
             {/* Measured from the file, so blank until the author picks one. */}
@@ -166,7 +173,15 @@ export function PromptListing({
       </div>
 
       <div className={styles.models}>
-        <TestedModels models={prompt.tested_models} tools={prompt.worksWith} fileName={file_name_in_text} />
+        <TestedModels setups={prompt.test_summary?.setups ?? []} fileName={file_name_in_text} />
+      </div>
+
+      <div className={styles.performance}>
+        <UsagePerformance
+          summary={prompt.test_summary}
+          static_tokens={has_file ? prompt.context_tokens : null}
+          fileName={file_name_in_text}
+        />
       </div>
 
       <section id="preview" className={styles.preview} aria-labelledby="preview-title">

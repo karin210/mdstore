@@ -37,6 +37,7 @@
       "conversation": "Conversación",
       "file": "Archivo",
       "changes": "Cambios",
+      "tests": "Pruebas",
       "revise": "Subir una nueva versión"
     },
     "history": {
@@ -95,7 +96,10 @@
       "messageHint": "Obligatorio salvo al aprobar. Los autores lo leen en la conversación.",
       "messageRequired": "Explica qué hay que cambiar.",
       "submit": "Enviar revisión",
-      "busy": "Enviando…"
+      "busy": "Enviando…",
+      "untested": "La revisión {number} aún no tiene datos de pruebas, así que la ficha no mostrará el uso y el rendimiento. Publica antes las pruebas con publish-prompt-test, o apruébala igualmente.",
+      "approveUntested": "Aprobar sin datos de pruebas",
+      "cancelUntested": "Cancelar"
     },
     "file": {
       "revisionsLabel": "Versiones en esta revisión",
@@ -271,6 +275,31 @@
         "none": "Elige al menos una sugerencia.",
         "overlap": "Dos de las sugerencias elegidas cambian las mismas líneas. Aplica una y luego responde la otra."
       }
+    },
+    "tests": {
+      "title": "Pruebas de la revisión {number}",
+      "empty": "El equipo de mdstore aún no ha publicado pruebas de esta revisión.",
+      "commandLead": "Publícalas desde la carpeta mdstore-tests cuando la versión esté probada:",
+      "lead": "Lo que mostrará la ficha para la revisión {number} cuando esté publicada, a partir de las pruebas que cuentan.",
+      "version": "Probada como versión {version}. Al aprobar la revisión {number}, la ficha se publica como versión {version}.",
+      "noVersion": "Estas pruebas se publicaron sin versión, así que al aprobar la ficha conserva su versión actual. Vuelve a publicarlas con el script para fijarla.",
+      "chooseLead": "Desmarca una prueba para dejarla fuera de las cifras (por ejemplo, una prueba fallida). Sigue en la lista y puede volver a contar.",
+      "table": {
+        "caption": "{count, plural, one {# prueba} other {# pruebas}}",
+        "counts": "Cuenta",
+        "countsLabel": "Contar {test} en las cifras",
+        "test": "Prueba",
+        "setup": "Agente y modelo",
+        "date": "Fecha",
+        "contextGrowth": "Contexto añadido",
+        "totalTokens": "Tokens procesados",
+        "runTime": "Duración",
+        "leftOut": "Fuera de las cifras"
+      },
+      "minutes": "{count, number} min",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "unchanged": "No hay cambios: marca o desmarca una prueba primero."
     }
   }
 }

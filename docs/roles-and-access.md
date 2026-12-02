@@ -29,25 +29,27 @@ The app has two levels of roles: one for the whole site, and one per post.
 
 ## What each role can do
 
-| Action                                                    | Visitor | Signed-in user | Co-author | Owner | Admin |
-| --------------------------------------------------------- | :-----: | :------------: | :-------: | :---: | :---: |
-| Browse approved prompts, download free ones, use the API  |   yes   |      yes       |    yes    |  yes  |  yes  |
-| Post a prompt (`/upload`), preview it (`/upload/preview`) |         |      yes       |    yes    |  yes  |  yes  |
-| Profile and my prompts (`/profile`, `/my-prompts`)        |         |      yes       |    yes    |  yes  |  yes  |
-| Search usernames (co-authors on the upload form)          |         |      yes       |    yes    |  yes  |  yes  |
-| See a post that isn't approved yet, and its review        |         |                |    yes    |  yes  |  yes  |
-| Push a new revision                                       |         |                |    yes    |  yes  |       |
-| Comment on a review or a line                             |         |                |    yes    |  yes  |  yes  |
-| Suggest a change to lines of the file                     |         |                |    yes    |  yes  |  yes  |
-| Accept or reject suggested changes                        |         |                |    yes    |  yes  |       |
-| Approve, request changes or reject                        |         |                |           |       |  yes  |
-| Withdraw the review in progress                           |         |                |           |  yes  |       |
-| Delete the post for good (from `/profile`, `/my-prompts`) |         |                |           |  yes  |       |
-| Add a co-author, create an invite link                    |         |                |           |  yes  |       |
-| Remove a co-author                                        |         |                |           |  yes  |       |
-| Leave the post                                            |         |                |    yes    |       |       |
-| Rate an approved post (1 to 5 stars), change or remove it |         |      yes       |           |       |  yes  |
-| See the review queue (`/reviews`)                         |         |                |           |       |  yes  |
+| Action                                                        | Visitor | Signed-in user | Co-author | Owner | Admin |
+| ------------------------------------------------------------- | :-----: | :------------: | :-------: | :---: | :---: |
+| Browse approved prompts, download free ones, use the API      |   yes   |      yes       |    yes    |  yes  |  yes  |
+| Post a prompt (`/upload`), preview it (`/upload/preview`)     |         |      yes       |    yes    |  yes  |  yes  |
+| Profile and my prompts (`/profile`, `/my-prompts`)            |         |      yes       |    yes    |  yes  |  yes  |
+| Search usernames (co-authors on the upload form)              |         |      yes       |    yes    |  yes  |  yes  |
+| See a post that isn't approved yet, and its review            |         |                |    yes    |  yes  |  yes  |
+| Push a new revision                                           |         |                |    yes    |  yes  |       |
+| Comment on a review or a line                                 |         |                |    yes    |  yes  |  yes  |
+| Suggest a change to lines of the file                         |         |                |    yes    |  yes  |  yes  |
+| Accept or reject suggested changes                            |         |                |    yes    |  yes  |       |
+| Approve, request changes or reject                            |         |                |           |       |  yes  |
+| Withdraw the review in progress                               |         |                |           |  yes  |       |
+| Delete the post for good (from `/profile`, `/my-prompts`)     |         |                |           |  yes  |       |
+| Add a co-author, create an invite link                        |         |                |           |  yes  |       |
+| Remove a co-author                                            |         |                |           |  yes  |       |
+| Leave the post                                                |         |                |    yes    |       |       |
+| Rate an approved post (1 to 5 stars), change or remove it     |         |      yes       |           |       |  yes  |
+| See the review queue (`/reviews`)                             |         |                |           |       |  yes  |
+| See a revision's test runs (review's Tests tab)               |         |                |    yes    |  yes  |  yes  |
+| Publish test runs (`publish-prompt-test`), choose which count |         |                |           |       |  yes  |
 
 - Comments and decisions need a review in progress (`open` or `changes_requested`); closed reviews are read-only for everyone.
 - An admin may decide on their own post: the site has a single admin for now.

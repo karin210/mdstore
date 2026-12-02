@@ -21,7 +21,8 @@ export interface PromptSummary {
   tagline: string;
   category: PromptCategory;
   kind: PromptKind;
-  version: number;
+  /** The tested version, e.g. "3.1": one to three numbers, compared part by part. */
+  version: string;
   priceUsd: number;
   fileName: string;
   author: string;

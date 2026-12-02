@@ -16,7 +16,7 @@ Status: written 2026-11-14, after the first phase (free prompts only). How the f
 
 ## Keep in mind while the catalogue changes
 
-7. **Versions are bumped by hand.** Each catalogue listing's `version` in `src/data/prompts.ts` must go up by one in the same commit that changes its file in `content/prompts/`. Nothing checks it: a forgotten bump means `mdstore outdated` and `update` never offer the new file. Posted prompts can't be edited yet, so theirs stay at 1.
+7. **Versions come from the tests.** A post's version is the one its runs were published with (`docs/test-data.md`); a catalogue listing's `version` in `src/data/prompts.ts` is raised by hand with its file. Nothing forces it: a changed file approved without publishing a higher tested version keeps the old version, so `mdstore outdated` and `update` never offer it.
 8. **Choose each listing's `kind` with care.** It decides how a developer gets the file (`prompt`, `skill` or `agent`). Today every catalogue file is a `prompt`, so the CLI has nothing in the catalogue to install yet; skills and agents arrive with posts or new listings. Changing a kind later only warns on `update`; users have to run `add` again to move the file.
 9. **The kind list lives in four places:** `prompt_kinds` in `src/data/prompts.ts`, the `kind` checks on `posted_prompts` and `prompt_revisions`, and `packages/cli/src/kinds.ts`. A test (`packages/cli/src/kinds.test.ts`) fails when they drift; a new kind needs a new migration and a CLI release, and older CLIs refuse prompts of a kind they don't know.
 
@@ -33,5 +33,5 @@ Status: written 2026-11-14, after the first phase (free prompts only). How the f
 
 15. **Paid prompts:** checkout, an account token for the CLI (`mdstore login`), and an authorized file route. Paid content must still never reach a response without a verified purchase.
 16. **Uninstall:** `mdstore remove <slug>`, deleting the file and the lockfile entry.
-17. **Editing posts:** when authors can upload a new file, bump the post's `version` on the server in the same write.
+17. **Changed files without a new version:** decide whether approving a revision whose file changed should require a tested version higher than the live one (today it keeps the live version).
 18. **End-to-end tests:** a Playwright or script-based check that runs the built CLI against `next start` (search, add, list, outdated, the 403 on a paid listing), as done by hand for this phase.

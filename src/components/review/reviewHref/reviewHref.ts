@@ -1,5 +1,5 @@
 /** The review page's tabs, as the `tab` search param spells them. */
-export const REVIEW_TABS = ["conversation", "file", "changes", "revise"] as const;
+export const REVIEW_TABS = ["conversation", "file", "changes", "tests", "revise"] as const;
 export type ReviewTab = (typeof REVIEW_TABS)[number];
 
 /**

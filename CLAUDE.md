@@ -7,17 +7,18 @@
 **mdstore** is a hub for developing coding prompts. Developers share the prompts they author, and the community gets access to high-quality, tested ones. The prompts are packaged as plain Markdown (`.md`) files: `CLAUDE.md` / `AGENTS.md` instructions, Cursor rules, custom commands and agent playbooks for AI coding tools (Claude Code, Cursor, GitHub Copilot, Aider…). Selling prompts is one of the core features, not the main pitch: the home page H1 and lead lead with developing and sharing, not buying.
 
 - **Buyers** browse listings by category, read a free preview of each file (its first lines), buy it once, and drop the `.md` into their repo. Purchases include future versions of the file.
-- **Authors** post the prompts they have refined from `/upload` ("Upload your prompts"): signed-in users fill in a form with what the detail page shows (title, tagline, summary, category, author handle, meant for, highlights, suggested use), the `.md` file and, optionally, co-authors (found with a username search, `search_usernames` in `src/server/profiles/searchUsernames.ts`, signed-in only; the create action adds them with `add_post_coauthor` right after inserting the post, and reports any it couldn't add). What a prompt was tested with (tools and models, some marked recommended) is not on the form: the staff who test it provide it (how is not built yet), so a new post starts with none and a new version keeps the post's. The post opens a review (`docs/review-workflow.md`) and goes public on its own `/prompts/[slug]` page once an admin approves it; reviewers can suggest changes to lines of the file, which the authors accept or reject. Posting is free for now; paid posts come with checkout. While filling in the form, "Preview listing" opens `/upload/preview` in a new tab: the listing exactly as it will look, updated live as they type (also from the "push a new version" form on a review page).
+- **Authors** post the prompts they have refined from `/upload` ("Upload your prompts"): signed-in users fill in a form with what the detail page shows (title, tagline, summary, category, author handle, meant for, highlights, suggested use), the `.md` file and, optionally, co-authors (found with a username search, `search_usernames` in `src/server/profiles/searchUsernames.ts`, signed-in only; the create action adds them with `add_post_coauthor` right after inserting the post, and reports any it couldn't add). What a prompt was tested with is not on the form: the staff publish their test runs with `publish-prompt-test`, and the listing's "Tested with" section shows the agents, models and effort of the live revision's runs (the older `works_with`, `tested_models` and `recommended_models` columns are no longer shown; the API still returns `worksWith`). The post opens a review (`docs/review-workflow.md`) and goes public on its own `/prompts/[slug]` page once an admin approves it; reviewers can suggest changes to lines of the file, which the authors accept or reject. Posting is free for now; paid posts come with checkout. While filling in the form, "Preview listing" opens `/upload/preview` in a new tab: the listing exactly as it will look, updated live as they type (also from the "push a new version" form on a review page).
 
 Current state: the **landing page** (`/`), a **detail page per prompt** (`/prompts/[slug]`), the **upload page** (`/upload`, posting form at the bottom), its **live preview** (`/upload/preview`, signed-in only), the **login page** (`/login`, sign-up / sign-in tabs), the signed-in **profile** (`/profile`: account details, every upload newest first (the owner of a post can delete it there, with an inline two-step confirm), and forms to change the username, email and password) and **my prompts** (`/my-prompts`: every post the user owns or co-authors, newest first), and the branded 404. Signed-out visitors of `/profile`, `/my-prompts` and `/upload/preview` are redirected to `/login` by `src/proxy.ts`. Prompts come from two sources: the curated catalogue (`src/data/prompts.ts` + copy in the message catalogue; currently empty, so the full `.md` products would live in `content/prompts/`, which no longer exists) and the `posted_prompts` table in Supabase (user posts, always free). Product files must stay agnostic of the AI agent, the tooling and the developer's stack unless the listing is explicitly about one. Free prompts can be downloaded from `/prompts/[slug]/download`; paid ones get a `403` there. The landing page's "most popular prompts" grid shows up to six approved posts: highest average stars first, newest first among equal averages, then unrated posts newest first (so with no ratings, the six newest); the rule is the database function `popular_prompts()`, read by `src/server/prompts/popularPrompts.ts`. Catalogue listings aren't in it (they have no ratings or dates). Signed-in readers rate approved posts from 1 to 5 stars on the listing page ("Ratings" section; authors can't rate their own); the average and count show under the tagline and in the API. There is no checkout yet.
 
-Every listing has a **kind** (`prompt_kinds` in `src/data/prompts.ts`, column `kind`, revisioned: `prompt`, `skill` or `agent`; authors choose it on the upload form) that decides how a developer gets it (a prompt is copied or downloaded; the CLI installs skills and agents), and a **version** (integer from 1, bumped by hand, by one, in the same commit that changes the catalogue file in `content/prompts/`; posts start at 1) that the CLI compares to find updates. Production: `siteConfig.url` in `src/lib/site.ts` (https://mdstore-seven.vercel.app), also the CLI's default server. How the feature works and how to change it: `docs/cli.md`; what it still needs: `docs/cli-pending.md`.
+Every listing has a **kind** (`prompt_kinds` in `src/data/prompts.ts`, column `kind`, revisioned: `prompt`, `skill` or `agent`; authors choose it on the upload form) that decides how a developer gets it (a prompt is copied or downloaded; the CLI installs skills and agents), and a **version** (the version the staff tested, one to three dot-separated numbers like `3.1`, compared part by part; shown in the listing's purchase card once public): posts start at `1` and take the version sent with their test runs (`publish-prompt-test -Version v3.1` labels the revision, approval publishes it, and a public post's version never goes down; `docs/test-data.md`); catalogue listings raise it by hand in the same commit that changes their file in `content/prompts/`. The CLI compares it to find updates. Production: `siteConfig.url` in `src/lib/site.ts` (https://mdstore-seven.vercel.app), also the CLI's default server. How the feature works and how to change it: `docs/cli.md`; what it still needs: `docs/cli-pending.md`.
 
 **Public JSON API** (`src/app/api/v1/`, read-only, no auth, English copy; the proxy skips `/api`; mapping in `src/server/prompts/promptApi.ts`; errors are `{ status, message }` JSON):
 
 - `GET /api/v1/prompts?q=&category=`: catalogue and posted prompts as summaries (`slug, title, tagline, category, kind, version, priceUsd, fileName, author, rating`; `rating` is `{ average, count }`, null for catalogue listings).
 - `GET /api/v1/prompts/[slug]`: the summary plus `sha256` (free prompts only, computed per request, never stored), `worksWith`, `lineCount`, `context_tokens`; 404 when unknown.
 - `GET /api/v1/prompts/[slug]/file`: a free prompt's raw `.md` (`text/markdown`); 403 for paid, 404 when unknown.
+- `POST /api/v1/staff/test-runs` (the only write, admins only): publishes a prompt revision's test runs. The caller sends a Supabase access token as `Authorization: Bearer …` (`createTokenSupabase` in `src/server/supabase/tokenClient.ts`), and `record_test_runs()` checks `is_admin()`. Called by `mdstore-tests/tools/publish-prompt-test.ps1`; see `docs/testing-procedure.md`.
 
 **CLI** (`packages/cli`, npm workspace, package and bin `mdstore`, see its README): `npx mdstore add <slug> [--tool claude|cursor|copilot|opencode|codex|zed|aider|agents] [--path <file>] [--yes]`, `search`, `list`, `outdated`, `update [slug]`. Free skills and agents only (a prompt is refused: copy or download it). It installs by (kind, tool) from one table in `packages/cli/src/targets.ts` (the skills matrix of the root `cli.md`, project scope; only Claude Code has a known agents folder), always to a file of its own. Installs are recorded in `mdstore.lock.json` at the user's project root. Free skill and agent listing pages show its `npx mdstore add <slug>` line. The CLI keeps its own copy of the kind list; a test keeps it in step with `prompt_kinds` and the migrations.
 
@@ -27,7 +28,7 @@ What sets mdstore apart from other prompt and skill marketplaces. Only output pr
 
 - **Output previews.** Besides the free excerpt of the file, each listing shows what the prompt actually produces: a preview of its output, ideally several examples. Buyers judge a prompt by its results, not only by reading its instructions.
 - **Very specific files.** Listings target one narrow job (e.g. only improving the UI/UX of a form) rather than broad, catch-all instructions, so buyers know exactly what they get.
-- **Supported technologies.** Each listing states which technologies its instructions support (frameworks, languages, styling approaches), alongside the AI tools the staff tested it with (`worksWith`).
+- **Supported technologies.** Each listing states which technologies its instructions support (frameworks, languages, styling approaches), alongside the agents and models the staff tested it with (their test runs).
 
 ## Stack
 
@@ -43,7 +44,7 @@ What sets mdstore apart from other prompt and skill marketplaces. Only output pr
 - Vitest 5 for unit tests of plain TypeScript (validation rules, form classes, helpers), as `*.test.ts` next to the code, Node environment, in two projects: `site` (`src/**`, `@/` resolves through Vite's built-in `resolve.tsconfigPaths`) and `cli` (`packages/cli/src/**`, relative imports). Async Server Components need E2E tests (Playwright) instead, per the Next docs.
 - TypeScript 5: stay off TypeScript 7 until it ships a JavaScript API (the `next` editor plugin needs it).
 - Supabase CLI (dev dependency, config in `supabase/config.toml`): applies migrations and generates the table types.
-- Full reasoning, traps and pending work for the tooling: `docs/dev-tooling.md`. Database: `docs/database.md`. Review workflow (pull-request style reviews, co-authors, invites): `docs/review-workflow.md`. Authentication (sign-up, sign-in, email links, sessions, account changes): `docs/authentication.md`. Roles (visitor, signed-in user, owner, co-author, admin), what each can do and where it is enforced: `docs/roles-and-access.md`. Local Supabase: `docs/local-supabase-setup.md`.
+- Full reasoning, traps and pending work for the tooling: `docs/dev-tooling.md`. Database: `docs/database.md`. Review workflow (pull-request style reviews, co-authors, invites): `docs/review-workflow.md`. Authentication (sign-up, sign-in, email links, sessions, account changes): `docs/authentication.md`. Roles (visitor, signed-in user, owner, co-author, admin), what each can do and where it is enforced: `docs/roles-and-access.md`. Test data (publishing the staff's test runs, the Tests tab, the listing's usage and performance, the approval flow): `docs/test-data.md`. Local Supabase: `docs/local-supabase-setup.md`.
 - CI: `.github/workflows/ci.yml` runs lint, format check, tests and build (site, then the CLI's tests and build) on pushes to `main`/`dev` and on pull requests (Node from `mise.toml`, no secrets needed).
 
 ## Commands
@@ -80,8 +81,8 @@ src/
 │  │                         PromptDetail) so the shared App Shell stays instant;
 │  │                         listing detail: header (h1 title + h2 tagline), summary,
 │  │                         meant for, highlights, purchase card, output examples,
-│  │                         tested with (the tools the staff recorded, then models by family, recommended ones highlighted, plus a
-│  │                         cost table), the file (free listings: the whole .md rendered as Markdown by
+│  │                         tested with (the agents, models and effort of the staff's test runs), usage and
+│  │                         performance, the file (free listings: the whole .md rendered as Markdown by
 │  │                         MarkdownFile; paid ones: the raw first lines only, since paid files must
 │  │                         never be read into a page), suggested use
 │  │                         (catalogue slugs prerendered via generateStaticParams; posted
@@ -99,6 +100,8 @@ src/
 │  └─ not-found.tsx          branded 404 for every unmatched URL (real 404 status)
 ├─ app/api/v1/prompts/       public JSON API, outside [locale]: route.ts (list), [slug]/route.ts
 │                            (metadata), [slug]/file/route.ts (free .md); one handler per purpose
+├─ app/api/v1/staff/test-runs/route.ts
+│                            admins publish test runs (Bearer token; publish-prompt-test.ps1)
 ├─ components/
 │  ├─ shared/                shared by several pages: SiteHeader, SiteFooter, SiteLogo,
 │  │                         MobileMenu (the header's menu on every screen size: overflow links, plus Reviews for admins via useIsAdmin), AccountControl (sign in / profile / sign out), PrimaryButton,
@@ -138,15 +141,18 @@ src/
 │  │                         shown as text, images as their alt text, headings shifted to h3–h6),
 │  │                         PromptDetailSkeleton (its Suspense fallback), OutputExamples
 │  │                         (screenshots from `outputExamples`, placeholders while empty),
-│  │                         TestedModels (the `tested_models` of a listing, from the
-│  │                         `ai_models` registry in src/data/aiModels.ts), AuthorBar (links to
+│  │                         TestedModels ("Tested with": TestSetups, the agents, models and
+│  │                         effort of the live revision's test runs),
+│  │                         UsagePerformance (static size, average context growth and tokens,
+│  │                         run time, from the same runs; src/lib/testRuns), AuthorBar (links to
 │  │                         the review for authors and admins), RatingSummary (stars, average,
 │  │                         count), PromptRatings (session read in <Suspense>) + RatingForm
 │  └─ review/                review page, queue and invite: ReviewBody, ReviewTimeline,
 │                            RevisionFile, RevisionChanges, DiffTable, LineThread (a line's
 │                            comments, shared by both), CommentForm (also suggests changes),
 │                            SuggestionCard (a suggested change + accept / edit / reject),
-│                            SuggestionBatch (apply several as one revision), DecisionForm,
+│                            SuggestionBatch (apply several as one revision), TestRunsPanel
+│                            (the Tests tab: a revision's test runs), DecisionForm,
 │                            AuthorsPanel, WithdrawButton, ReviewQueue, InviteBody/InviteAccept
 │                            (own modules + src/styles/review.module.css and reviewPage.module.css)
 ├─ data/                     static catalogues: prompts.ts (listings), aiModels.ts (model

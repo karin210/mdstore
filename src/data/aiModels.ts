@@ -3,9 +3,9 @@
  *
  * The upload form offers these models, and posts store their ids (posted_prompts.tested_models).
  *
- * PLACEHOLDER DATA: the model list and the prices are invented for now. Replace them with real
- * models and the providers' current prices before launch; keep the ids of models posts already use,
- * or those posts lose them (unknown ids are left out, see to_tested_models).
+ * PLACEHOLDER DATA: the model list is invented for now. Replace it with real models before launch;
+ * keep the ids of models posts already use, or those posts lose them (unknown ids are left out, see
+ * to_tested_models).
  */
 
 /** Model families, in the order the detail page lists them. */
@@ -24,21 +24,17 @@ export interface AiModel {
   family: ModelFamily;
   /** The exact model name, as the provider writes it. */
   name: string;
-  /** US dollars per one million input tokens. */
-  input_per_mtok_usd: number;
-  /** US dollars per one million output tokens. */
-  output_per_mtok_usd: number;
 }
 
 export const ai_models = {
-  "claude-fable-5-2": { family: "claude", name: "Claude Fable 5.2", input_per_mtok_usd: 15, output_per_mtok_usd: 75 },
-  "claude-opus-5-5": { family: "claude", name: "Claude Opus 5.5", input_per_mtok_usd: 5, output_per_mtok_usd: 25 },
-  "claude-sonnet-5-5": { family: "claude", name: "Claude Sonnet 5.5", input_per_mtok_usd: 3, output_per_mtok_usd: 15 },
-  "claude-haiku-5-5": { family: "claude", name: "Claude Haiku 5.5", input_per_mtok_usd: 1, output_per_mtok_usd: 5 },
-  "gpt-5-1": { family: "chatgpt", name: "GPT-5.1", input_per_mtok_usd: 1.25, output_per_mtok_usd: 10 },
-  "gpt-5-mini": { family: "chatgpt", name: "GPT-5 mini", input_per_mtok_usd: 0.25, output_per_mtok_usd: 2 },
-  "gemini-3-pro": { family: "gemini", name: "Gemini 3 Pro", input_per_mtok_usd: 2, output_per_mtok_usd: 12 },
-  "gemini-3-flash": { family: "gemini", name: "Gemini 3 Flash", input_per_mtok_usd: 0.5, output_per_mtok_usd: 3 },
+  "claude-fable-5-2": { family: "claude", name: "Claude Fable 5.2" },
+  "claude-opus-5-5": { family: "claude", name: "Claude Opus 5.5" },
+  "claude-sonnet-5-5": { family: "claude", name: "Claude Sonnet 5.5" },
+  "claude-haiku-5-5": { family: "claude", name: "Claude Haiku 5.5" },
+  "gpt-5-1": { family: "chatgpt", name: "GPT-5.1" },
+  "gpt-5-mini": { family: "chatgpt", name: "GPT-5 mini" },
+  "gemini-3-pro": { family: "gemini", name: "Gemini 3 Pro" },
+  "gemini-3-flash": { family: "gemini", name: "Gemini 3 Flash" },
 } as const satisfies Record<string, AiModel>;
 
 export type ModelId = keyof typeof ai_models;

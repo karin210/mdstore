@@ -2,8 +2,8 @@
 
 ## 1 Test the prompts quickly without recording the tests
 
-  To iterate quickly and get the prompt on a publishable state, run several tests without documenting the tests. The tester can just take short notes about improvements to do, and apply them to the prompt and test again until you get convinced of the output.
-  It is recommended to start testing with the weakest model, if you achieve a good output with it, it will work fine for other models
+To iterate quickly and get the prompt on a publishable state, run several tests without documenting the tests. The tester can just take short notes about improvements to do, and apply them to the prompt and test again until you get convinced of the output.
+It is recommended to start testing with the weakest model, if you achieve a good output with it, it will work fine for other models
 
 ## 2 Test formulation
 
@@ -35,11 +35,11 @@ mdstore-tests/
         PROMPT_V1.5.md
         v1.5_c_nextjs_claude-code_sonnet-5-5_r01/
           test.md                   <- "Prompt version: v1.5" in Test details
-          ...
+          assets/                   <- screenshots and videos of the output
+          repo/                     <- the run's worktree, only until the run is evaluated
 ```
 
 ## 4 How to record a test
-
 
 ### Tests location
 
@@ -49,7 +49,9 @@ Every prompt, skill or agent is run across different frameworks, AI agents and m
 
 ### Test folder content
 
-The test folder must contain the **worktree repo** with which the test was ran and the `test.md` file that contains the test details. It may store assets and other files related to the test.
+The test folder keeps the `test.md` file that contains the test details and an `assets/` folder with screenshots or videos of the output, the evidence the evaluation is based on. It may store other files related to the test.
+
+While the test runs and is evaluated, the folder also holds the **worktree repo** the test runs in. The worktree is temporary: once the run is evaluated and its output captured, the worktree and its branch are deleted (see "Removal" below). The code the agent wrote isn't kept; `test.md` and the assets are the record of the run. `mdstore-tests` ignores every `repo/` folder in git, so a worktree is never committed by mistake.
 
 ### Naming
 
@@ -61,14 +63,14 @@ The test folder must contain the **worktree repo** with which the test was ran a
 
 All lowercase, hyphens for multiword separation within the same part, underscores between parts.
 
-| Part | Values | Notes |
-|---|---|---|
-| `version` | `v1.0`, `v2.2`, … | The prompt version must match the version folder. The dot is always kept. |
-| `scenario` | `a`, `b`, `c`, `d` | The scenario letter only. |
-| `framework` | `nextjs`, `vite-react`, `astro`, `sveltekit`, … | The framework of the fixture project. |
-| `agent` | `claude-code`, `codex`, `gemini-cli`, … | The tool that ran the test subject. |
-| `model` | `sonnet-5-5`, `opus-5-5`, `haiku-5-5`, … | The exact model ID, never just the family name, because models change under the same name. |
-| `run` | `r01`, `r02`, … | Repeats of the same combination. Agents are non-deterministic, so one run proves little. |
+| Part        | Values                                          | Notes                                                                                      |
+| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `version`   | `v1.0`, `v2.2`, …                               | The prompt version must match the version folder. The dot is always kept.                  |
+| `scenario`  | `a`, `b`, `c`, `d`                              | The scenario letter only.                                                                  |
+| `framework` | `nextjs`, `vite-react`, `astro`, `sveltekit`, … | The framework of the fixture project.                                                      |
+| `agent`     | `claude-code`, `codex`, `gemini-cli`, …         | The tool that ran the test subject.                                                        |
+| `model`     | `sonnet-5-5`, `opus-5-5`, `haiku-5-5`, …        | The exact model ID, never just the family name, because models change under the same name. |
+| `run`       | `r01`, `r02`, …                                 | Repeats of the same combination. Agents are non-deterministic, so one run proves little.   |
 
 Examples:
 
@@ -78,33 +80,43 @@ Examples:
 
 #### Project repository
 
-The project repository lives in `<prompt-name>/tests/<version>/<test-id>/repo/`. Here is the working worktree of the test and is where the code and asset live.
+The project repository lives in `<prompt-name>/tests/<version>/<test-id>/repo/`. It is the test's worktree, where the agent works on the code and assets, and it exists only until the run is evaluated.
 
 - **Branch:** the git branch is named as the test ID, created from the base branch that fits the scenario. Example: `v2.0_e_nextjs_antigravity-cli_gpt-oss-120b_r01`.
 - **Worktree directory:** each test run is made from its own worktree of the fixture project, in a `repo` folder inside the test's own folder: `tests\<version>\<test-id>\repo`. The path and the branch tell the runs apart. Git names each worktree after its folder and adds a number when the name is taken (`repo`, `repo1`, …), but `git worktree list` shows the full paths, which stay unique. Example: `tests\v2.0\v2.0_e_nextjs_antigravity-cli_gpt-oss-120b_r01\repo`.
 - **Creation:** from the main checkout, `git worktree add -b <test-id> <test-folder>\repo <base-branch>`.
+- **Removal:** only after `test.md` is filled in (usage, performance and evaluation) and the output is captured in `assets/`, because some usage sources are read from the `repo` folder (OpenCode's `session list`, for example). From the main checkout, remove the worktree and then its branch:
+
+  ```powershell
+  git worktree remove --force <test-folder>\repo
+  git branch -D <test-id>
+  ```
+
+  `--force` is needed because the agent's changes are usually uncommitted; it deletes them along with the folder. `-D` deletes the branch even though it was never merged. Neither step can be undone, so check the evidence is complete first.
 
 ## 5 test.md file
 
-The main information of each test and its results are stored in its `test.md` file. That file holds the test details, the scenario, the scores, fixture, notes, the usage and performance data.  
+The main information of each test and its results are stored in its `test.md` file. That file holds the test details, the scenario, the scores, fixture, notes, the usage and performance data.
 
 The test template is in the `test-template.md` file located at `<prompt-name>/tests/<version>/` because it is versioned to fit perfectly with the version of the prompt subject.
 
 ### test.md file structure
 
 1. **Synthesis**
-  - **Test details:** a table with these fields:
-     - **Test ID:** the ID, in backticks.
-     - **Scenario:** the letter and its name, for example "B: empty project with partial resources".
-     - **Framework:** the value from the allowed list, for example `nextjs`.
-     - **Agent:** the agent name and version, for example `claude-code` v2.1.331.
-     - **Model:** the model name and its exact model ID in backticks, for example `sonnet-5-5` (Sonnet 5.5, `claude-sonnet-5-5`).
-     - **Effort:** the agent's reasoning effort setting, for example `medium`.
-     - **Run:** the run number, for example `r01`.
-     - **Prompt file under test:** the prompt snapshot with the corresponding version (`PROMPT_V1.0.md`).
-     - **Test branch:** `<test-id>`.
-     - **Date:** the date of the run, in `YYYY-MM-DD` format.
-   - **Usage and performance summary:** see "How to get usage and performance" below.
+
+- **Test details:** a table with these fields:
+  - **Test ID:** the ID, in backticks.
+  - **Scenario:** the letter and its name, for example "B: empty project with partial resources".
+  - **Framework:** the value from the allowed list, for example `nextjs`.
+  - **Agent:** the agent name and version, for example `claude-code` v2.1.331.
+  - **Model:** the model name and its exact model ID in backticks, for example `sonnet-5-5` (Sonnet 5.5, `claude-sonnet-5-5`).
+  - **Effort:** the agent's reasoning effort setting, for example `medium`.
+  - **Run:** the run number, for example `r01`.
+  - **Prompt file under test:** the prompt snapshot with the corresponding version (`PROMPT_V1.0.md`).
+  - **Test branch:** `<test-id>`.
+  - **Date:** the date of the run, in `YYYY-MM-DD` format.
+- **Usage and performance summary:** see "How to get usage and performance" below.
+
 2. **Detailed test info**
    - **Fixture:** general fixture description.
    - **How the summary metrics are calculated:** the method used for each figure.
@@ -115,6 +127,7 @@ The test template is in the `test-template.md` file located at `<prompt-name>/te
 ## 6 How to get usage and performance
 
 There are 2 places in the document where the readers can find usage and performance
+
 - **Summary metrics:** the figures readers use to estimate the prompt's cost. They are the same for every agent: static skill size, net context growth, API calls, total tokens processed and run duration.
 - **Usage and performance details:** the raw figures read from the agent's session log or transcript (and, for Claude Code, `/usage`): token counts by type, API calls, peak prompt, context at the start and end of the run, and run duration. Most summary metrics are calculated from them; static skill size is calculated once per version instead.
 
@@ -205,6 +218,26 @@ A total's label is the lowest score any of its criteria got, not an average of t
 
 ## 8 Test run
 
-  It is recommended to run each scenario in batches with different models, agents, effort and framework. This streamline the test process since the scenario and the expected behaviour is the same for every model, so the tester can work step by step and evaluate in parallel with all the batch.
+It is recommended to run each scenario in batches with different models, agents, effort and framework. This streamline the test process since the scenario and the expected behaviour is the same for every model, so the tester can work step by step and evaluate in parallel with all the batch.
 
-  Before running a test, disable every file and folder the agent loads on its own, both in the project and globally (in the user's home folder): for example `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` and any similar file or folder of the agent the tester is working with (rules, skills, memory, custom commands). Otherwise their instructions mix with the prompt under test and contaminate the results. Re-enable them once the run is over.
+Before running a test, disable the tester's own files and folders that the agent loads on its own: those in the user's home folder (for example `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/skills/`, `~/.agents/`) and in any folder above the fixture project, and any similar file or folder of the agent the tester is working with (rules, skills, memory, custom commands). Otherwise their instructions mix with the prompt under test and contaminate the results. Rename them with a `.test-disabled` suffix, and re-enable them once the run is over.
+
+The fixture project's own files, such as its `AGENTS.md` or `CLAUDE.md`, stay as they are. They are part of the fixture, so the scenario defines them, and the prompt is expected to find and read them.
+
+After each run, in this order: fill in `test.md` from the session data, evaluate the run, capture screenshots or videos of the output in the test's `assets/` folder, and then remove the worktree and its branch (see "Removal" in "Project repository").
+
+## 9 Publish the results
+
+Once a version's tests are recorded, the staff publish their usage and performance to the revision under review on mdstore, so the review's **Tests** tab and, once approved, the listing's **Usage and performance** section show them: static size, average net context growth, average total tokens processed, the shortest, average and longest run time; the listing's **Tested with** section lists the agents, models and effort it was tested with.
+
+**Script:** `C:\Users\KARIN\Documents\programming\mdstore-tests\tools\publish-prompt-test.ps1 -Prompt <prompt-folder> -Version <version>` reads every `test.md` of the version and sends each run to `POST /api/v1/staff/test-runs`.
+
+- **What it reads:** from the Test details table, the test ID, scenario, framework, agent and its version, model name and exact ID, effort (`n/a` means the model has no effort setting) and date; from the Usage and performance summary, net context growth, total tokens processed and run duration in minutes. A test with any of them still `_pending_` is skipped and listed.
+- **Which revision:** the runs go to the newest revision of the post whose file is byte for byte the version's snapshot (`PROMPT_V<x>.md`, compared by SHA-256). So the snapshot must be the revision's own file. `-Revision <n>` names the revision instead.
+- **Which version:** `-Version` without its `v` (e.g. `3.1`) is sent with the runs and labels the revision. Approving it makes it the listing's version, the one the site and the CLI show; publishing to the live revision changes it at once. A version lower than the live one is refused.
+- **Which post:** `<prompt-folder>\publish.json` holds the post's slug: `{ "slug": "..." }`.
+- **Publishing again** updates the runs by test ID; runs an admin left out stay left out.
+- **Sign-in:** only admins can publish. Set `MDSTORE_API_URL` (e.g. `http://localhost:3000`; production by default), `MDSTORE_SUPABASE_URL` and `MDSTORE_SUPABASE_KEY` (the site's public Supabase URL and publishable key) and `MDSTORE_ADMIN_EMAIL`; the script asks for the password, or reads `MDSTORE_ADMIN_PASSWORD`.
+- **Check first:** `-DryRun` prints what would be sent without signing in.
+
+Then open the review's Tests tab, uncheck any run that shouldn't count (a broken run, for example) and approve. Approving a revision with no counted run asks for a second click. The whole feature, the approval flow, the script's errors and the endpoint are described in [`test-data.md`](test-data.md).

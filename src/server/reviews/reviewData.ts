@@ -8,6 +8,7 @@ import type {
   ReviewStatus,
   Revision,
 } from "@/lib/review/types";
+import { TEST_RUN_COLUMNS, type TestRun } from "@/lib/testRuns/testRuns";
 import { PROFILES_TABLE } from "@/server/profiles/profiles";
 import { POSTED_PROMPTS_TABLE, SLUG_PATTERN } from "@/server/prompts/postedPromptsTable";
 import { createServerSupabase } from "@/server/supabase/serverClient";
@@ -33,11 +34,13 @@ export interface ReviewPageData {
   comments: ReviewComment[];
   /** @username by user id, for everyone who appears on the page. */
   usernames: Record<string, string>;
+  /** The staff's test runs of every revision, oldest test ID first (see src/lib/testRuns/testRuns.ts). */
+  test_runs: TestRun[];
   viewer: ReviewViewer;
 }
 
 const REVISION_COLUMNS =
-  "id, review_id, number, created_by, created_at, kind, file_name, title, tagline, summary, category, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count";
+  "id, review_id, number, created_by, created_at, kind, file_name, title, tagline, summary, category, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, version";
 
 const COMMENT_COLUMNS =
   "id, review_id, author_id, body, revision_id, line_number, line_side, decision, created_at, suggestion, line_end, suggestion_state, applied_suggestion, applied_revision_id, resolved_by, resolved_at";
@@ -93,38 +96,46 @@ export async function get_review_page(slug: string): Promise<ReviewPageData | nu
   if (post_error) fail("post", post_error);
   if (!post) return null;
 
-  const [authors_result, reviews_result, revisions_result, comments_result, admin_result] = await Promise.all([
-    supabase
-      .from("post_authors")
-      .select("user_id, role, joined_at")
-      .eq("post_id", post.id)
-      .order("joined_at")
-      .returns<{ user_id: string; role: AuthorRole }[]>(),
-    supabase
-      .from("prompt_reviews")
-      .select("id, number, status, base_revision_id, opened_by, created_at, closed_at")
-      .eq("post_id", post.id)
-      .order("number")
-      .returns<Review[]>(),
-    supabase
-      .from("prompt_revisions")
-      .select(REVISION_COLUMNS)
-      .eq("post_id", post.id)
-      .order("number")
-      .returns<Revision[]>(),
-    supabase
-      .from("review_comments")
-      .select(COMMENT_COLUMNS)
-      .eq("post_id", post.id)
-      .order("created_at")
-      .returns<ReviewComment[]>(),
-    supabase.rpc("is_admin"),
-  ]);
+  const [authors_result, reviews_result, revisions_result, comments_result, admin_result, test_runs_result] =
+    await Promise.all([
+      supabase
+        .from("post_authors")
+        .select("user_id, role, joined_at")
+        .eq("post_id", post.id)
+        .order("joined_at")
+        .returns<{ user_id: string; role: AuthorRole }[]>(),
+      supabase
+        .from("prompt_reviews")
+        .select("id, number, status, base_revision_id, opened_by, created_at, closed_at")
+        .eq("post_id", post.id)
+        .order("number")
+        .returns<Review[]>(),
+      supabase
+        .from("prompt_revisions")
+        .select(REVISION_COLUMNS)
+        .eq("post_id", post.id)
+        .order("number")
+        .returns<Revision[]>(),
+      supabase
+        .from("review_comments")
+        .select(COMMENT_COLUMNS)
+        .eq("post_id", post.id)
+        .order("created_at")
+        .returns<ReviewComment[]>(),
+      supabase.rpc("is_admin"),
+      supabase
+        .from("prompt_test_runs")
+        .select(TEST_RUN_COLUMNS)
+        .eq("post_id", post.id)
+        .order("test_id")
+        .returns<TestRun[]>(),
+    ]);
   if (authors_result.error) fail("authors", authors_result.error);
   if (reviews_result.error) fail("reviews", reviews_result.error);
   if (revisions_result.error) fail("revisions", revisions_result.error);
   if (comments_result.error) fail("comments", comments_result.error);
   if (admin_result.error) fail("admin check", admin_result.error);
+  if (test_runs_result.error) fail("test runs", test_runs_result.error);
 
   const reviews = reviews_result.data ?? [];
   // Row-level security returns no reviews to anyone but the authors and admins.
@@ -162,6 +173,7 @@ export async function get_review_page(slug: string): Promise<ReviewPageData | nu
     revisions,
     comments,
     usernames,
+    test_runs: test_runs_result.data ?? [],
     viewer: {
       user_id,
       username: usernames[user_id] ?? null,

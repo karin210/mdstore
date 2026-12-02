@@ -103,6 +103,8 @@ export function build_preview_listing({ snapshot, file, image_urls }: PreviewLis
       slug,
       fileName: file ? get_post_file_name(file.name, slug) : "",
       kind: values.kind,
+      // The version comes from the staff's tests once the post is reviewed.
+      version: null,
       author: snapshot.byline,
       // Posting is free for now, like every posted prompt.
       priceUsd: 0,

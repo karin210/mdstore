@@ -45,6 +45,7 @@
     "purchase"
     "examples"
     "models"
+    "performance"
     "preview"
     "usage"
     "ratings";
@@ -61,11 +62,12 @@
       "highlights purchase"
       "examples purchase"
       "models purchase"
+      "performance purchase"
       "preview purchase"
       "usage purchase"
       "ratings purchase";
     /* The last row absorbs any extra height, so the sections above stay compact. */
-    grid-template-rows: repeat(8, auto) 1fr;
+    grid-template-rows: repeat(9, auto) 1fr;
     align-items: start;
   }
 
@@ -255,6 +257,13 @@
 
 .models {
   grid-area: models;
+  min-width: 0;
+}
+
+/* Usage and performance */
+
+.performance {
+  grid-area: performance;
   min-width: 0;
 }
 

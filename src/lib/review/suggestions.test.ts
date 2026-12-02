@@ -34,6 +34,7 @@ function make_revision(id: string, number: number, content: string): Revision {
     output_examples: [],
     content,
     preview_line_count: 5,
+    version: null,
   };
 }
 

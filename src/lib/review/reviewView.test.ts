@@ -24,6 +24,7 @@ function make_revision(overrides: Partial<Revision>): Revision {
     output_examples: [],
     content: "line 1\n",
     preview_line_count: 5,
+    version: null,
     ...overrides,
   };
 }

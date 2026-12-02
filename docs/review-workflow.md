@@ -45,13 +45,13 @@ approved post + author pushes ──► review #2 opens, compared against the li
 
 ## Pages
 
-| URL                      | Who                  | What                                                                                                                                                                   |
-| ------------------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/upload`                | signed in            | Posting form (now shows "Posting as @username"); "Your submissions" lists posts you own or co-author, your role, and a link to each review.                            |
-| `/prompts/[slug]/review` | authors, admins      | The review. Query: `review` (number, default the latest), `tab` (`conversation`, `file`, `changes`, `revise`), `revision` (number, default the latest of that review). |
-| `/reviews`               | admins               | Queue of reviews in progress: open ones first, then those waiting on their authors. Labels first posts and updates to live posts.                                      |
-| `/invite/[token]`        | anyone with the link | Signed out: link to sign in (returns here). No username: pick one. Valid link: "Join as co-author" button. Used, expired or unknown links say so.                      |
-| `/prompts/[slug]`        | everyone             | For authors and admins of a live post, an `AuthorBar` links to its review; a post in review shows a notice with "Open the review".                                     |
+| URL                      | Who                  | What                                                                                                                                                                            |
+| ------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/upload`                | signed in            | Posting form (now shows "Posting as @username"); "Your submissions" lists posts you own or co-author, your role, and a link to each review.                                     |
+| `/prompts/[slug]/review` | authors, admins      | The review. Query: `review` (number, default the latest), `tab` (`conversation`, `file`, `changes`, `tests`, `revise`), `revision` (number, default the latest of that review). |
+| `/reviews`               | admins               | Queue of reviews in progress: open ones first, then those waiting on their authors. Labels first posts and updates to live posts.                                               |
+| `/invite/[token]`        | anyone with the link | Signed out: link to sign in (returns here). No username: pick one. Valid link: "Join as co-author" button. Used, expired or unknown links say so.                               |
+| `/prompts/[slug]`        | everyone             | For authors and admins of a live post, an `AuthorBar` links to its review; a post in review shows a notice with "Open the review".                                              |
 
 ### Suggested changes
 
@@ -68,9 +68,14 @@ Like a pull request's suggestions, so the authors keep the final say over their 
 - **Conversation:** the timeline of revisions (with their notes), comments, line comments (quoting the line, with a link to it in the File tab, or for a removed line, tinted red with a link to the Changes tab) and decisions, oldest first. At the bottom, a comment form for authors and admins, and for admins the decision form (three radios + message).
 - **File:** the selected revision's file with line numbers. Clicking a number opens a comment form under that line; existing line comments sit under their lines.
 - **Changes:** what changed in the listing fields (before/after) and a line diff of the file, with 3 unchanged lines of context around each change and collapsed runs in between. Like a pull request's diff, every line takes comments: selecting the new number of an added or unchanged line comments on the revision's own file (the same thread the File tab shows), and the old number of a removed line comments on the file it replaced (`review_comments.line_side = 'old'`). An unchanged line with comments stays visible even inside a collapsed run. Revision 1 of a review is compared with the live version it started from; later ones with the previous revision; the first revision of a new post has nothing to compare.
+- **Tests:** the selected revision's test runs, published by the staff from `mdstore-tests` with `tools/publish-prompt-test.ps1` (see `testing-procedure.md`, "Publish the results"), and the "Usage and performance" block the listing will show from them. Admins uncheck a run to leave it out of the figures. Runs belong to the revision whose file was tested, so a new revision with a changed file has none until it is tested again.
 - **Push a new version** (authors, while the review is in progress or the post is live): the posting form prefilled with the latest revision, the file optional, plus the note.
 - **Sidebar:** history of the post's reviews, the authors panel (add by username, create and copy an invite link, remove or leave with a two-step confirm) and, for the owner, a two-step withdraw button. No browser dialogs are used.
 - Closed reviews are read-only.
+
+### Test data before approval
+
+How runs are published and checked: [`test-data.md`](test-data.md). Approving a revision with no test run that counts takes a second click: the decision form says the listing won't show usage and performance and changes the button to "Approve without test data". The usual order is: the authors' revision is final, the staff test that file, publish the runs, check them in the Tests tab, then approve.
 
 ## Access control
 
