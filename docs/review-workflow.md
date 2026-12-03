@@ -40,6 +40,8 @@ approved post + author pushes ──► review #2 opens, compared against the li
 - **One review in progress per post** (status `open` or `changes_requested`). Pushing to a post joins that review; when there is none, it opens the next one.
 - **Revision numbers** run per post across all its reviews (revision 3 may be the first of review 2).
 - **What the public sees:** a post that was never approved isn't public. Once approved, the public page shows the approved (live) revision, and later proposals don't touch it until they are approved. An approved post whose later review is rejected keeps its live version.
+- **Translation on approval:** approving also translates the live revision's text into the site's other languages, a few seconds after the decision; until then every language shows the original. Reviews themselves are never translated. See [`translations.md`](translations.md).
+- **File translations:** on the File tab, admins can add the revision's `.md` file in another site language by hand ("Translate the file"). Once the revision is live, readers in that language see and download it instead of the original; the CLI and the API keep the original. A new revision starts without one (see [`translations.md`](translations.md#the-file)).
 - **Pushing without a new file** keeps the latest revision's file and only changes the listing copy.
 - **Each push can carry a note** (up to 1000 characters), shown in the timeline like a commit message.
 

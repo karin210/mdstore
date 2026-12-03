@@ -40,7 +40,7 @@ export interface ReviewPageData {
 }
 
 const REVISION_COLUMNS =
-  "id, review_id, number, created_by, created_at, kind, file_name, title, tagline, summary, category, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, version";
+  "id, review_id, number, created_by, created_at, kind, file_name, title, tagline, summary, category, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, version, file_translations";
 
 const COMMENT_COLUMNS =
   "id, review_id, author_id, body, revision_id, line_number, line_side, decision, created_at, suggestion, line_end, suggestion_state, applied_suggestion, applied_revision_id, resolved_by, resolved_at";
@@ -70,9 +70,16 @@ export async function get_review_access(slug: string): Promise<"author" | "admin
   if (error) throw new Error(`Couldn't check the post's authors: ${error.message}`);
   if ((count ?? 0) > 0) return "author";
 
-  const { data: is_admin, error: admin_error } = await supabase.rpc("is_admin");
-  if (admin_error) throw new Error(`Couldn't check the admin role: ${admin_error.message}`);
-  return is_admin === true ? "admin" : null;
+  return (await visitor_is_admin()) ? "admin" : null;
+}
+
+/** Whether the signed-in visitor is an admin (false when signed out). Uncached: it reads the session. */
+export async function visitor_is_admin(): Promise<boolean> {
+  const supabase = await createServerSupabase();
+  if (!supabase) return false;
+  const { data: is_admin, error } = await supabase.rpc("is_admin");
+  if (error) throw new Error(`Couldn't check the admin role: ${error.message}`);
+  return is_admin === true;
 }
 
 /**

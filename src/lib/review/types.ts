@@ -51,6 +51,8 @@ export interface Revision {
   preview_line_count: number;
   /** The version the staff tested this revision as (e.g. "3.1"), set when they publish its runs; null before. */
   version: string | null;
+  /** The file in other languages, added by an admin ({ "<locale>": "<file>" }); read with read_file_translations. */
+  file_translations: unknown;
 }
 
 export interface Review {

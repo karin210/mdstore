@@ -1,0 +1,37 @@
+.control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+/* A tertiary text button, like "Sign out". */
+.button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary-text);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.button:disabled {
+  color: var(--color-ink-muted);
+  cursor: progress;
+}
+
+.status {
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+}
+
+.status[data-outcome="translated"] {
+  color: var(--color-brand-green-strong);
+}
+
+.status[data-outcome="failed"],
+.status[data-outcome="forbidden"] {
+  color: var(--color-error);
+}

@@ -5,12 +5,14 @@ import { featuredPrompts, isFree, type PromptCategory, type PromptKind } from "@
 import { routing } from "@/i18n/routing";
 import type { PromptView } from "@/lib/promptView";
 import { to_prompt_rating, type PromptRating } from "@/lib/rating";
+import { pick_listing_translation } from "@/lib/translations/listingTranslations";
 import { getPromptView } from "@/server/prompts/getPromptView";
 import { list_posted_prompts, type PostedPromptSummaryRow } from "@/server/prompts/postedPrompts";
 
 /**
  * What the public JSON API (src/app/api/v1/prompts) returns, mapped from the catalogue and the
- * posted prompts. The API always answers in the default locale (English). Field names match
+ * posted prompts. The API always answers in the default locale (English): a posted listing written in another
+ * language comes in its English machine translation once it has one (docs/translations.md). Field names match
  * PromptListing, so the site and the API describe a prompt with the same words.
  */
 
@@ -67,11 +69,13 @@ function to_prompt_summary(prompt: Omit<PromptSummary, "rating"> & { rating?: Pr
   };
 }
 
+/** A posted listing in the API's language: its English translation when the author wrote it in another one. */
 function posted_row_to_summary(row: PostedPromptSummaryRow): PromptSummary {
+  const text = pick_listing_translation(row.translations, api_locale)?.text;
   return {
     slug: row.slug,
-    title: row.title,
-    tagline: row.tagline,
+    title: text?.title ?? row.title,
+    tagline: text?.tagline ?? row.tagline,
     category: row.category,
     kind: row.kind,
     version: row.version,
@@ -117,9 +121,12 @@ export function to_prompt_details(prompt: PromptView): PromptDetails {
   };
 }
 
-/** A prompt (catalogue first, then posted) in the API's locale, or null when the slug is unknown. */
+/**
+ * A prompt (catalogue first, then posted) in the API's locale, or null when the slug is unknown. Always with the
+ * original file, never a reviewer's translation: it is what the staff tested and what the CLI installs and hashes.
+ */
 export function get_api_prompt_view(slug: string): Promise<PromptView | null> {
-  return getPromptView(slug, api_locale);
+  return getPromptView(slug, api_locale, "original");
 }
 
 /** The API's error messages (English, like the rest of the API). */

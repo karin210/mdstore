@@ -35,6 +35,7 @@ function make_revision(id: string, number: number, content: string): Revision {
     content,
     preview_line_count: 5,
     version: null,
+    file_translations: {},
   };
 }
 

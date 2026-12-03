@@ -194,6 +194,7 @@ export function PromptListing({
               ? t("preview.note", { fileName: file_name_in_text })
               : t("preview.paidNote", { fileName: file_name_in_text })}
           </p>
+          {prompt.file_translated && <p className={styles.note}>{t("preview.translatedNote")}</p>}
         </header>
         {fullMarkdown !== null ? (
           <div {...empty("file")}>

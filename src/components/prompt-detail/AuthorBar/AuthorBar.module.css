@@ -13,6 +13,13 @@
   font-size: var(--text-sm);
 }
 
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-md);
+}
+
 .link {
   color: var(--color-primary-text);
   font-weight: 600;

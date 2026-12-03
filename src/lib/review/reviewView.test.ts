@@ -25,6 +25,7 @@ function make_revision(overrides: Partial<Revision>): Revision {
     content: "line 1\n",
     preview_line_count: 5,
     version: null,
+    file_translations: {},
     ...overrides,
   };
 }

@@ -1,9 +1,12 @@
 "use server";
 
 import type { PostgrestError } from "@supabase/supabase-js";
-import { updateTag } from "next/cache";
+import { hasLocale } from "next-intl";
+import { revalidateTag, updateTag } from "next/cache";
+import { after } from "next/server";
+import { routing } from "@/i18n/routing";
 import type { LineSide } from "@/lib/review/types";
-import { checkFileContent, prompt_revision_schema } from "@/lib/validation/promptPost";
+import { checkFileContent, MAX_FILE_BYTES, prompt_revision_schema } from "@/lib/validation/promptPost";
 import { logServerError } from "@/server/logServerError";
 import { getPostedPromptTag, POSTED_PROMPTS_TAG } from "@/server/prompts/postedPrompts";
 import {
@@ -16,6 +19,7 @@ import {
 import { can_use_output_examples, to_output_examples } from "@/server/prompts/outputExamples";
 import { INVITE_TOKEN_PATTERN } from "@/server/reviews/invites";
 import { createServerSupabase } from "@/server/supabase/serverClient";
+import { refresh_listing_translation } from "@/server/translations/refreshListingTranslation";
 
 /** What went wrong, as a key under `review.errors` in the message catalogue. */
 export type ReviewErrorKey =
@@ -217,7 +221,11 @@ export async function reject_suggestion(comment_id: string, reply: string): Prom
   return result.status === "ok" ? { status: "ok" } : result;
 }
 
-/** An admin approves, requests changes or rejects; approving publishes the latest revision. */
+/**
+ * An admin approves, requests changes or rejects; approving publishes the latest revision. Once approved, the
+ * listing's text is translated into the site's other languages after the response is sent (the admin doesn't
+ * wait), and the listing's cached pages refresh when it is saved (docs/translations.md).
+ */
 export async function decide_review(
   review_id: string,
   decision: "approved" | "changes_requested" | "rejected",
@@ -231,6 +239,14 @@ export async function decide_review(
   });
   if (result.status !== "ok") return result;
   if (decision !== "changes_requested") refresh_public_post(slug);
+  if (decision === "approved") {
+    after(async () => {
+      if ((await refresh_listing_translation(slug)) !== "translated") return;
+      // updateTag only works in the action itself; here the next visit refreshes the page in the background.
+      revalidateTag(POSTED_PROMPTS_TAG, "max");
+      revalidateTag(getPostedPromptTag(slug), "max");
+    });
+  }
   return { status: "ok" };
 }
 
@@ -296,4 +312,28 @@ export async function accept_post_invite(token: string): Promise<ReviewActionRes
   if (result.status !== "ok") return result;
   refresh_public_post(result.value);
   return { status: "ok", slug: result.value };
+}
+
+/**
+ * An admin adds or replaces a revision's translation of its file into a site language, or removes it (blank
+ * content). When the revision is live the listing page changes at once, so its cached pages refresh
+ * (docs/translations.md, "The file").
+ */
+export async function save_file_translation(
+  revision_id: string,
+  locale: string,
+  content: string,
+  slug: string,
+): Promise<ReviewActionResult> {
+  if (!hasLocale(routing.locales, locale) || content.length > MAX_FILE_BYTES) {
+    return { status: "error", error_key: "invalid" };
+  }
+  const result = await call_function<boolean>("reviews.saveFileTranslation", "save_file_translation", {
+    p_revision_id: revision_id,
+    p_locale: locale,
+    p_content: content.trim() === "" ? null : content,
+  });
+  if (result.status !== "ok") return result;
+  if (result.value) refresh_public_post(slug);
+  return { status: "ok" };
 }

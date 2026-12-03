@@ -197,6 +197,24 @@
       "hintUpdate": "Drops the proposed change. The live version stays as it is."
     },
     "pickUsername": "Pick a username to take part in reviews.",
+    "fileTranslation": {
+      "title": "Translate the file",
+      "lead": "Add {fileName} in another site language. Once this revision is live, readers in that language see and download it instead of the original; the CLI and the API keep the original. A new revision starts without translations.",
+      "saved": "Translated into: {languages}.",
+      "none": "No translations of this revision's file yet.",
+      "language": "Language",
+      "content": "Translated file",
+      "contentHint": "Paste the whole translated Markdown, or load it from a file. Keep code, commands and file names as they are.",
+      "load": "Load a .md file",
+      "loadError": "That file couldn't be read. Use a UTF-8 .md file of up to 200 KB.",
+      "required": "Paste or load the translated file first, or remove the translation.",
+      "tooLong": "The file is too long: up to 200 KB.",
+      "save": "Save translation",
+      "busy": "Saving…",
+      "remove": "Remove the {language} translation",
+      "savedResult": "Saved.",
+      "removedResult": "Removed."
+    },
     "errors": {
       "unauthenticated": "Your session ended. Sign in again to continue.",
       "forbidden": "You can’t do that on this post.",

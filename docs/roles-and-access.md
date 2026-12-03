@@ -50,9 +50,12 @@ The app has two levels of roles: one for the whole site, and one per post.
 | See the review queue (`/reviews`)                             |         |                |           |       |  yes  |
 | See a revision's test runs (review's Tests tab)               |         |                |    yes    |  yes  |  yes  |
 | Publish test runs (`publish-prompt-test`), choose which count |         |                |           |       |  yes  |
+| Translate a live listing again (`translations.md`)            |         |                |           |       |  yes  |
+| Add, replace or remove a translation of a revision's file     |         |                |           |       |  yes  |
 
 - Comments and decisions need a review in progress (`open` or `changes_requested`); closed reviews are read-only for everyone.
 - An admin may decide on their own post: the site has a single admin for now.
+- Translations: approving a revision translates the listing as the approving admin; "Translate again" (on the listing's author bar) checks `is_admin()` before calling the translation API, and `save_listing_translations()` checks it again in the database. File translations: the form shows only to admins, and `save_file_translation()` raises `MD403` for anyone else.
 - Ratings: a post's owner and co-authors can't rate it (`rate_prompt()` raises `MD403`); everyone else who is signed in rates other people's posts, admins included. Each rating is private to its author; the public sees the average and the count.
 
 ## Where access is enforced

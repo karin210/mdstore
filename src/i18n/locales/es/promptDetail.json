@@ -67,6 +67,7 @@
       "title": "El archivo",
       "note": "{fileName}, renderizado para que sea fácil de leer. La descarga es el Markdown tal cual, como lo lee tu agente.",
       "paidNote": "Las primeras líneas de {fileName}, tal como las leerá tu agente.",
+      "translatedNote": "Traducido del original por los revisores de mdstore. Las pruebas del equipo se hicieron con el original, que es el que sirven la CLI y la API.",
       "moreLines": "{count, plural, one {# línea más} other {# líneas más}}",
       "fullLabel": "{fileName} completo"
     },
@@ -83,6 +84,19 @@
       "rejected": "Esta publicación no fue aprobada. Solo sus autores y los administradores pueden ver esta página.",
       "withdrawn": "Esta publicación fue retirada. Solo sus autores y los administradores pueden ver esta página.",
       "openReview": "Abrir la revisión"
+    },
+    "translation": {
+      "notice": "Traducido automáticamente del {language}.",
+      "original": "Leer el original",
+      "again": "Traducir de nuevo",
+      "busy": "Traduciendo…",
+      "results": {
+        "translated": "Traducido. El anuncio ya muestra la nueva traducción.",
+        "notConfigured": "Las traducciones no están configuradas en este servidor: faltan la clave y la región de Azure Translator.",
+        "notFound": "Este anuncio aún no tiene una versión aprobada que traducir.",
+        "forbidden": "Solo los administradores pueden traducir anuncios.",
+        "failed": "La traducción no funcionó. Vuelve a intentarlo en un momento."
+      }
     },
     "authorBar": {
       "author": "Eres autor de esta publicación. Propón cambios o lee comentarios anteriores en su revisión.",

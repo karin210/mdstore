@@ -11,9 +11,11 @@
 
 Current state: the **landing page** (`/`), a **detail page per prompt** (`/prompts/[slug]`), the **upload page** (`/upload`, posting form at the bottom), its **live preview** (`/upload/preview`, signed-in only), the **login page** (`/login`, sign-up / sign-in tabs), the signed-in **profile** (`/profile`: account details, every upload newest first (the owner of a post can delete it there, with an inline two-step confirm), and forms to change the username, email and password) and **my prompts** (`/my-prompts`: every post the user owns or co-authors, newest first), and the branded 404. Signed-out visitors of `/profile`, `/my-prompts` and `/upload/preview` are redirected to `/login` by `src/proxy.ts`. Prompts come from two sources: the curated catalogue (`src/data/prompts.ts` + copy in the message catalogue; currently empty, so the full `.md` products would live in `content/prompts/`, which no longer exists) and the `posted_prompts` table in Supabase (user posts, always free). Product files must stay agnostic of the AI agent, the tooling and the developer's stack unless the listing is explicitly about one. Free prompts can be downloaded from `/prompts/[slug]/download`; paid ones get a `403` there. The landing page's "most popular prompts" grid shows up to six approved posts: highest average stars first, newest first among equal averages, then unrated posts newest first (so with no ratings, the six newest); the rule is the database function `popular_prompts()`, read by `src/server/prompts/popularPrompts.ts`. Catalogue listings aren't in it (they have no ratings or dates). Signed-in readers rate approved posts from 1 to 5 stars on the listing page ("Ratings" section; authors can't rate their own); the average and count show under the tagline and in the API. There is no checkout yet.
 
+**Listing translations**: authors write a listing in one language. When an admin approves a revision, Azure AI Translator (free F0 tier, REST API v3.0 called with `fetch`, server only, `AZURE_TRANSLATOR_KEY` and `AZURE_TRANSLATOR_REGION`) translates its text (title, tagline, summary, highlights, suggested use, screenshot captions; never the `.md` file, nor "Meant for", whose technologies stay as written) into the site's other languages after the response is sent (`after()` in `decide_review`), and saves it in `translations` on the revision and the post. Readers get the listing, the home page cards and the API in their language, with a "Translated automatically from …" note linking to the original; admins have a "Translate again" button on the listing's author bar. Without them, every listing shows its original text. The `.md` file is never machine-translated: admins add a translation of it by hand on the review's File tab (`FileTranslationForm`, `file_translations` on the revision and the post); `/prompts/[slug]` then shows and downloads it in that language, with a note, while the API and the CLI keep the original. How it works and how to change it: `docs/translations.md`.
+
 Every listing has a **kind** (`prompt_kinds` in `src/data/prompts.ts`, column `kind`, revisioned: `prompt`, `skill` or `agent`; authors choose it on the upload form) that decides how a developer gets it (a prompt is copied or downloaded; the CLI installs skills and agents), and a **version** (the version the staff tested, one to three dot-separated numbers like `3.1`, compared part by part; shown in the listing's purchase card once public): posts start at `1` and take the version sent with their test runs (`publish-prompt-test -Version v3.1` labels the revision, approval publishes it, and a public post's version never goes down; `docs/test-data.md`); catalogue listings raise it by hand in the same commit that changes their file in `content/prompts/`. The CLI compares it to find updates. Production: `siteConfig.url` in `src/lib/site.ts` (https://mdstore-seven.vercel.app), also the CLI's default server. How the feature works and how to change it: `docs/cli.md`; what it still needs: `docs/cli-pending.md`.
 
-**Public JSON API** (`src/app/api/v1/`, read-only, no auth, English copy; the proxy skips `/api`; mapping in `src/server/prompts/promptApi.ts`; errors are `{ status, message }` JSON):
+**Public JSON API** (`src/app/api/v1/`, read-only, no auth, English copy, posted listings in their English translation when written in another language, always the original file; the proxy skips `/api`; mapping in `src/server/prompts/promptApi.ts`; errors are `{ status, message }` JSON):
 
 - `GET /api/v1/prompts?q=&category=`: catalogue and posted prompts as summaries (`slug, title, tagline, category, kind, version, priceUsd, fileName, author, rating`; `rating` is `{ average, count }`, null for catalogue listings).
 - `GET /api/v1/prompts/[slug]`: the summary plus `sha256` (free prompts only, computed per request, never stored), `worksWith`, `lineCount`, `context_tokens`; 404 when unknown.
@@ -37,6 +39,7 @@ What sets mdstore apart from other prompt and skill marketplaces. Only output pr
 - Fonts via `next/font/google`: **Bricolage Grotesque** (`--font-display`, page/section headings), **Geist** (`--font-body`, body copy, controls and modal headings), **Geist Mono** (`--font-code`, file names and Markdown excerpts).
 - Supabase (`@supabase/ssr` + `@supabase/supabase-js`): email/password auth and the `posted_prompts` table. Settings in `.env.local` (see `.env.example`); the schema and row-level security policies are in `supabase/migrations/`. Without the env vars the site still builds and runs, signed out, with posting unavailable.
 - Zod for the validation schemas shared by forms (client) and server actions.
+- Azure AI Translator for listing translations (plain `fetch`, no SDK; server only, `src/server/translations/`); optional: without its key and region the site runs untranslated.
 - Node 24, pinned in `mise.toml` so every machine and CI use the same version; run commands through the mise-activated shell. `@types/node` follows the same major.
 - npm (lockfile in the repo): working setup, no gain in switching. npm workspaces (`packages/*`): the root is the Next app, `packages/cli` the CLI (own `tsconfig.json`, ESM, compiled with `tsc` to `dist/`, zero runtime dependencies); the root `tsconfig.json` excludes `packages/` so the Next build ignores it, while root ESLint and Prettier cover it.
 - ESLint 9 with `eslint-config-next` (flat config): keeps the Next-specific rules (core web vitals, React hooks). Stay on 9 until the bundled plugins list ESLint 10 as a peer.
@@ -44,7 +47,7 @@ What sets mdstore apart from other prompt and skill marketplaces. Only output pr
 - Vitest 5 for unit tests of plain TypeScript (validation rules, form classes, helpers), as `*.test.ts` next to the code, Node environment, in two projects: `site` (`src/**`, `@/` resolves through Vite's built-in `resolve.tsconfigPaths`) and `cli` (`packages/cli/src/**`, relative imports). Async Server Components need E2E tests (Playwright) instead, per the Next docs.
 - TypeScript 5: stay off TypeScript 7 until it ships a JavaScript API (the `next` editor plugin needs it).
 - Supabase CLI (dev dependency, config in `supabase/config.toml`): applies migrations and generates the table types.
-- Full reasoning, traps and pending work for the tooling: `docs/dev-tooling.md`. Database: `docs/database.md`. Review workflow (pull-request style reviews, co-authors, invites): `docs/review-workflow.md`. Authentication (sign-up, sign-in, email links, sessions, account changes): `docs/authentication.md`. Roles (visitor, signed-in user, owner, co-author, admin), what each can do and where it is enforced: `docs/roles-and-access.md`. Test data (publishing the staff's test runs, the Tests tab, the listing's usage and performance, the approval flow): `docs/test-data.md`. Local Supabase: `docs/local-supabase-setup.md`.
+- Full reasoning, traps and pending work for the tooling: `docs/dev-tooling.md`. Database: `docs/database.md`. Review workflow (pull-request style reviews, co-authors, invites): `docs/review-workflow.md`. Authentication (sign-up, sign-in, email links, sessions, account changes): `docs/authentication.md`. Roles (visitor, signed-in user, owner, co-author, admin), what each can do and where it is enforced: `docs/roles-and-access.md`. Test data (publishing the staff's test runs, the Tests tab, the listing's usage and performance, the approval flow): `docs/test-data.md`. Listing translations (what is translated, the flow, data, setup, "Translate again"): `docs/translations.md`. Local Supabase: `docs/local-supabase-setup.md`.
 - CI: `.github/workflows/ci.yml` runs lint, format check, tests and build (site, then the CLI's tests and build) on pushes to `main`/`dev` and on pull requests (Node from `mise.toml`, no secrets needed).
 
 ## Commands
@@ -146,14 +149,15 @@ src/
 │  │                         effort of the live revision's test runs),
 │  │                         UsagePerformance (static size, average context growth and tokens,
 │  │                         run time, from the same runs; src/lib/testRuns), AuthorBar (links to
-│  │                         the review for authors and admins), RatingSummary (stars, average,
+│  │                         the review for authors and admins; TranslateAgainButton for admins), RatingSummary (stars, average,
 │  │                         count), PromptRatings (session read in <Suspense>) + RatingForm
 │  └─ review/                review page, queue and invite: ReviewBody, ReviewTimeline,
 │                            RevisionFile, RevisionChanges, DiffTable, LineThread (a line's
 │                            comments, shared by both), CommentForm (also suggests changes),
 │                            SuggestionCard (a suggested change + accept / edit / reject),
 │                            SuggestionBatch (apply several as one revision), TestRunsPanel
-│                            (the Tests tab: a revision's test runs), DecisionForm,
+│                            (the Tests tab: a revision's test runs), FileTranslationForm (File tab, admins:
+│                            a revision's file in another language), DecisionForm,
 │                            AuthorsPanel, WithdrawButton, ReviewQueue, InviteBody/InviteAccept
 │                            (own modules + src/styles/review.module.css and reviewPage.module.css)
 ├─ data/                     static catalogues: prompts.ts (listings), aiModels.ts (model
@@ -172,14 +176,16 @@ src/
 │                            validation/ (credentials + prompt-post rules, shared with the
 │                            server; username.ts), forms/ (BaseForm, SignInForm/SignUpForm,
 │                            UsernameForm, PromptPostForm), review/ (line diff, review types,
-│                            timeline and field changes), splitFileLines.ts
+│                            timeline and field changes), splitFileLines.ts, translations/
+│                            (listingTranslations: the stored shape, picking a reader's language; fileTranslations: a reviewer's translations of the file; translatorMarkup: text to and from the translator's HTML)
 ├─ server/                   server-only code ("server-only" import): supabase/ clients and
 │                            session refresh, auth/ (actions, getSignedInUser),
 │                            profiles/ (signed-in profile, account profile, require_account_profile,
 │                            actions: set_username, change_username, change_email, change_password),
 │                            prompts/ (post action, cached posted-prompt reads, popular prompts, view resolver,
 │                            the user's posts (mySubmissions); promptApi: the API's summaries, details, sha256, errors), ratings/ (the visitor's own rating, the rate_prompt action), reviews/ (review page data, queue, invites,
-│                            actions calling the review functions with rpc)
+│                            actions calling the review functions with rpc), translations/ (translateListing: the
+│                            Azure Translator calls; refreshListingTranslation; actions: translate_listing_again)
 ├─ styles/globals.css        :root tokens, reset, typography, element defaults (no classes)
 │  *.module.css              shared (review, form, section, modal, utilities), page-level (reviewPage)
 │                            and heavy modules, imported as `@/styles/x.module.css`

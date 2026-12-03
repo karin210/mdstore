@@ -67,6 +67,7 @@
       "title": "The file",
       "note": "{fileName}, rendered so it's easy to read. The download is the plain Markdown your agent reads.",
       "paidNote": "The first lines of {fileName}, exactly as your agent will read them.",
+      "translatedNote": "Translated from the original by the mdstore reviewers. The staff's tests ran on the original, which the CLI and the API serve.",
       "moreLines": "{count, plural, one {# more line} other {# more lines}}",
       "fullLabel": "Full {fileName}"
     },
@@ -83,6 +84,19 @@
       "rejected": "This post was not approved. Only its authors and the admins can see this page.",
       "withdrawn": "This post was withdrawn. Only its authors and the admins can see this page.",
       "openReview": "Open the review"
+    },
+    "translation": {
+      "notice": "Translated automatically from {language}.",
+      "original": "Read the original",
+      "again": "Translate again",
+      "busy": "Translating…",
+      "results": {
+        "translated": "Translated. The listing now shows the new translation.",
+        "notConfigured": "Translations aren't set up on this server: it needs an Azure Translator key and region.",
+        "notFound": "This listing has no approved version to translate yet.",
+        "forbidden": "Only admins can translate listings.",
+        "failed": "The translation didn't work. Try again in a moment."
+      }
     },
     "authorBar": {
       "author": "You’re an author of this post. Propose changes or read past feedback in its review.",

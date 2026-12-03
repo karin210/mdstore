@@ -1,0 +1,40 @@
+.header {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-block-end: var(--space-sm);
+}
+
+.language {
+  max-inline-size: 16rem;
+}
+
+.content {
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+
+/* The native file input stays in the tab order but out of sight; the text button is its visible label. */
+.load {
+  position: relative;
+  justify-self: start;
+  cursor: pointer;
+}
+
+.load input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.load:focus-within span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.result {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}

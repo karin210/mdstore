@@ -6,6 +6,7 @@ import { PickUsernameForm } from "@/components/shared/PickUsernameForm/PickUsern
 import { AuthorsPanel } from "@/components/review/AuthorsPanel/AuthorsPanel";
 import { CommentForm } from "@/components/review/CommentForm/CommentForm";
 import { DecisionForm } from "@/components/review/DecisionForm/DecisionForm";
+import { FileTranslationForm } from "@/components/review/FileTranslationForm/FileTranslationForm";
 import type { LineComment } from "@/components/review/LineThread/LineThread";
 import { review_href, REVIEW_TABS, type ReviewTab } from "@/components/review/reviewHref/reviewHref";
 import { RevisionChanges } from "@/components/review/RevisionChanges/RevisionChanges";
@@ -23,6 +24,7 @@ import { get_review_revisions } from "@/lib/review/reviewView";
 import { get_suggestion_view } from "@/lib/review/suggestions";
 import { is_review_active, type Review, type Revision } from "@/lib/review/types";
 import { splitFileLines } from "@/lib/splitFileLines";
+import { read_file_translations } from "@/lib/translations/fileTranslations";
 import { get_review_page } from "@/server/reviews/reviewData";
 import review_page_styles from "@/styles/reviewPage.module.css";
 import review_styles from "@/styles/review.module.css";
@@ -287,6 +289,16 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                     })}
                   </ul>
                 </div>
+              )}
+              {viewer.is_admin && (
+                <FileTranslationForm
+                  // A fresh form per revision, so the drafts never carry over to another one.
+                  key={selected_revision.id}
+                  revision_id={selected_revision.id}
+                  slug={post.slug}
+                  file_name={selected_revision.file_name}
+                  translations={read_file_translations(selected_revision.file_translations)}
+                />
               )}
             </section>
           )}

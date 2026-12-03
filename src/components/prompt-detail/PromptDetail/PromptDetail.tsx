@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense, type ReactElement } from "react";
 import { AuthorBar } from "@/components/prompt-detail/AuthorBar/AuthorBar";
 import { PromptListing } from "@/components/prompt-detail/PromptListing/PromptListing";
@@ -15,12 +15,18 @@ interface PromptDetailProps {
 
 /**
  * Everything on /prompts/[slug] that depends on the listing in the URL: the breadcrumb, the review
- * notice or author bar, and the listing itself (PromptListing, shared with the upload preview).
+ * notice or author bar, a note when the listing is a machine translation (with a link to the original
+ * language), and the listing itself (PromptListing, shared with the upload preview).
  */
 export async function PromptDetail({ params }: PromptDetailProps): Promise<ReactElement> {
   const prompt = await getPromptOrNotFound(params);
   const t = await getTranslations("promptDetail");
   const tPrompts = await getTranslations("prompts");
+  const locale = await getLocale();
+  // The language the listing was written in, named in the reader's language ("Spanish", "inglés").
+  const source_language = prompt.translated_from
+    ? new Intl.DisplayNames([locale], { type: "language" }).of(prompt.translated_from)
+    : null;
 
   return (
     <>
@@ -49,6 +55,15 @@ export async function PromptDetail({ params }: PromptDetailProps): Promise<React
             <AuthorBar slug={prompt.slug} />
           </Suspense>
         )
+      )}
+
+      {prompt.translated_from && source_language && (
+        <p className={styles.translationNotice}>
+          {t("translation.notice", { language: source_language })}
+          <Link className={styles.reviewLink} href={`/prompts/${prompt.slug}`} locale={prompt.translated_from}>
+            {t("translation.original")}
+          </Link>
+        </p>
       )}
 
       <PromptListing

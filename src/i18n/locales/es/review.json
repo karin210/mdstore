@@ -197,6 +197,24 @@
       "hintUpdate": "Descarta el cambio propuesto. La versión publicada se mantiene."
     },
     "pickUsername": "Elige un nombre de usuario para participar en las revisiones.",
+    "fileTranslation": {
+      "title": "Traducir el archivo",
+      "lead": "Añade {fileName} en otro idioma del sitio. Cuando esta revisión esté publicada, quienes lean en ese idioma lo verán y lo descargarán en lugar del original; la CLI y la API siguen con el original. Una revisión nueva empieza sin traducciones.",
+      "saved": "Traducido al: {languages}.",
+      "none": "Aún no hay traducciones del archivo de esta revisión.",
+      "language": "Idioma",
+      "content": "Archivo traducido",
+      "contentHint": "Pega el Markdown traducido completo o cárgalo desde un archivo. Deja el código, los comandos y los nombres de archivo tal cual.",
+      "load": "Cargar un archivo .md",
+      "loadError": "No se pudo leer ese archivo. Usa un .md en UTF-8 de hasta 200 KB.",
+      "required": "Primero pega o carga el archivo traducido, o elimina la traducción.",
+      "tooLong": "El archivo es demasiado largo: hasta 200 KB.",
+      "save": "Guardar la traducción",
+      "busy": "Guardando…",
+      "remove": "Eliminar la traducción al {language}",
+      "savedResult": "Guardada.",
+      "removedResult": "Eliminada."
+    },
     "errors": {
       "unauthenticated": "Tu sesión terminó. Inicia sesión otra vez para continuar.",
       "forbidden": "No puedes hacer eso en esta publicación.",

@@ -2,12 +2,15 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { to_tested_models } from "@/data/aiModels";
 import type { PromptCategory, PromptKind } from "@/data/prompts";
+import type { Locale } from "@/i18n/routing";
 import { output_example_url } from "@/lib/outputExamples";
 import { estimate_context_tokens } from "@/lib/estimateContextTokens";
 import type { PromptView } from "@/lib/promptView";
 import { to_prompt_rating } from "@/lib/rating";
 import { splitFileLines } from "@/lib/splitFileLines";
 import { summarize_test_runs, TEST_RUN_COLUMNS, type TestRun } from "@/lib/testRuns/testRuns";
+import { pick_file_translation } from "@/lib/translations/fileTranslations";
+import { pick_listing_translation } from "@/lib/translations/listingTranslations";
 import { to_output_examples } from "@/server/prompts/outputExamples";
 import { POSTED_PROMPTS_TABLE, SLUG_PATTERN } from "@/server/prompts/postedPromptsTable";
 import { createPublicSupabase } from "@/server/supabase/publicClient";
@@ -46,6 +49,10 @@ export interface PostedPromptRow {
   rating_sum: number;
   /** The approved revision the listing shows; null while the post has never been approved. */
   live_revision_id: string | null;
+  /** The live revision's machine translations ('{}' until translated); see src/lib/translations. */
+  translations: unknown;
+  /** The live revision's .md file in other languages, added by a reviewer ('{}' for none); see src/lib/translations. */
+  file_translations: unknown;
   /**
    * Test runs the reader may see (embedded from prompt_test_runs): visitors get the live revision's only, authors
    * and admins every revision's, so toPromptView keeps the live revision's.
@@ -55,7 +62,7 @@ export interface PostedPromptRow {
   post_authors: { role: "owner" | "coauthor"; joined_at: string; profiles: { username: string } | null }[];
 }
 
-export const DETAIL_COLUMNS = `slug, file_name, author_handle, title, tagline, summary, category, kind, version, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, live_revision_id, prompt_test_runs!prompt_test_runs_post_id_fkey(${TEST_RUN_COLUMNS}), post_authors(role, joined_at, profiles(username))`;
+export const DETAIL_COLUMNS = `slug, file_name, author_handle, title, tagline, summary, category, kind, version, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, live_revision_id, translations, file_translations, prompt_test_runs!prompt_test_runs_post_id_fkey(${TEST_RUN_COLUMNS}), post_authors(role, joined_at, profiles(username))`;
 
 /** What a list of posted prompts shows (GET /api/v1/prompts): no file content. */
 export type PostedPromptSummaryRow = Pick<
@@ -70,10 +77,11 @@ export type PostedPromptSummaryRow = Pick<
   | "version"
   | "rating_count"
   | "rating_sum"
+  | "translations"
 >;
 
 const SUMMARY_COLUMNS =
-  "slug, file_name, author_handle, title, tagline, category, kind, version, rating_count, rating_sum";
+  "slug, file_name, author_handle, title, tagline, category, kind, version, rating_count, rating_sum, translations";
 
 /** Newest posts first; the cap keeps one response small until the list is paginated. */
 const max_listed_posts = 500;
@@ -88,8 +96,22 @@ function getByline(row: PostedPromptRow): string {
   return usernames.length > 0 ? usernames.join(", ") : row.author_handle;
 }
 
-export function toPromptView(row: PostedPromptRow): PromptView {
-  const lines = splitFileLines(row.content);
+/** Which file a view carries: the one for the reader's language (the listing page) or always the original (the API). */
+export type FileChoice = "reader" | "original";
+
+/**
+ * A posted listing as a reader in `locale` sees it: in its machine translation when the author wrote it in
+ * another language and one is saved, otherwise as written. The file is the reviewer's translation into `locale`
+ * when there is one (unless `file_choice` is "original"), and everything measured from it (length, context,
+ * excerpt) follows.
+ */
+export function toPromptView(row: PostedPromptRow, locale: Locale, file_choice: FileChoice = "reader"): PromptView {
+  const file_translation = file_choice === "reader" ? pick_file_translation(row.file_translations, locale) : null;
+  const content = file_translation ?? row.content;
+  const lines = splitFileLines(content);
+  const translation = pick_listing_translation(row.translations, locale);
+  const text = translation?.text;
+  const title = text?.title ?? row.title;
 
   return {
     slug: row.slug,
@@ -101,21 +123,25 @@ export function toPromptView(row: PostedPromptRow): PromptView {
     // Posting is free for now; paid posts arrive with checkout.
     priceUsd: 0,
     lineCount: lines.length,
-    context_tokens: estimate_context_tokens(row.content),
+    context_tokens: estimate_context_tokens(content),
     worksWith: row.works_with,
     tested_models: to_tested_models(row.tested_models, row.recommended_models),
     excerpt: lines.slice(0, row.preview_line_count).join("\n"),
-    outputExamples: to_output_examples(row.output_examples).flatMap((example) => {
+    outputExamples: to_output_examples(row.output_examples).flatMap((example, index) => {
       const src = output_example_url(example.path);
-      return src ? [{ src, alt: example.caption || row.title, caption: example.caption }] : [];
+      const caption = text?.captions[index] ?? example.caption;
+      return src ? [{ src, alt: caption || title, caption }] : [];
     }),
-    title: row.title,
-    tagline: row.tagline,
-    summary: row.summary,
-    highlights: row.highlights,
+    title,
+    tagline: text?.tagline ?? row.tagline,
+    summary: text?.summary ?? row.summary,
+    highlights: text?.highlights ?? row.highlights,
+    // Technologies: never translated (docs/translations.md).
     meantFor: row.meant_for,
-    usageSteps: row.usage_steps,
-    fullMarkdown: row.content,
+    usageSteps: text?.usage_steps ?? row.usage_steps,
+    translated_from: translation?.source_locale,
+    fullMarkdown: content,
+    file_translated: file_translation !== null,
     isPosted: true,
     rating: to_prompt_rating(row.rating_count, row.rating_sum),
     test_summary: summarize_test_runs(
@@ -125,10 +151,15 @@ export function toPromptView(row: PostedPromptRow): PromptView {
 }
 
 /**
- * A posted prompt by slug, or null. Cached until a new post updates its tag; a failed query
- * throws instead of returning null, so an outage is never cached as "not found".
+ * A posted prompt by slug as a reader in `locale` sees it, or null. Cached per slug, locale and file choice until a
+ * new post updates its tag; a failed query throws instead of returning null, so an outage is never cached as "not
+ * found".
  */
-export async function getPostedPrompt(slug: string): Promise<PromptView | null> {
+export async function getPostedPrompt(
+  slug: string,
+  locale: Locale,
+  file_choice: FileChoice = "reader",
+): Promise<PromptView | null> {
   "use cache";
   cacheTag(POSTED_PROMPTS_TAG, getPostedPromptTag(slug));
   cacheLife("hours");
@@ -142,7 +173,7 @@ export async function getPostedPrompt(slug: string): Promise<PromptView | null> 
     .eq("slug", slug)
     .maybeSingle<PostedPromptRow>();
   if (error) throw new Error(`Couldn't load posted prompt "${slug}": ${error.message}`);
-  return data ? toPromptView(data) : null;
+  return data ? toPromptView(data, locale, file_choice) : null;
 }
 
 /**

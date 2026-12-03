@@ -1,4 +1,5 @@
 import "server-only";
+import { getLocale } from "next-intl/server";
 import type { PromptView } from "@/lib/promptView";
 import { DETAIL_COLUMNS, toPromptView, type PostedPromptRow } from "@/server/prompts/postedPrompts";
 import { POSTED_PROMPTS_TABLE, SLUG_PATTERN } from "@/server/prompts/postedPromptsTable";
@@ -27,7 +28,8 @@ export async function getPostedPromptForViewer(slug: string): Promise<PromptView
   if (error) throw new Error(`Couldn't load posted prompt "${slug}" for the viewer: ${error.message}`);
   if (!data) return null;
 
-  // Approved rows are public and served by the cached read; only unpublished ones carry a status here.
-  const view = toPromptView(data);
+  // Approved rows are public and served by the cached read; only unpublished ones carry a status here. Those
+  // are never translated (translation happens on approval), so the locale only matters for a just-approved row.
+  const view = toPromptView(data, await getLocale());
   return data.status === "approved" ? view : { ...view, reviewStatus: data.status };
 }

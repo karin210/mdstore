@@ -1,4 +1,5 @@
 import type { PromptListing } from "@/data/prompts";
+import type { Locale } from "@/i18n/routing";
 import type { PromptRating } from "@/lib/rating";
 import type { TestSummary } from "@/lib/testRuns/testRuns";
 
@@ -30,6 +31,16 @@ export interface PromptView extends Omit<PromptListing, "slug"> {
    * counts yet. Catalogue listings and the upload preview have none.
    */
   test_summary?: TestSummary | null;
+  /**
+   * Set when the listing's text is a machine translation: the language the author wrote it in (see
+   * src/lib/translations). The page says so and links to the original. Never set on catalogue listings.
+   */
+  translated_from?: Locale;
+  /**
+   * True when `fullMarkdown` (and the length, context and excerpt measured from it) is a reviewer's translation of
+   * the file into the reader's language rather than the original. Never set on catalogue listings.
+   */
+  file_translated?: boolean;
 }
 
 /**

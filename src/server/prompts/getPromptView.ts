@@ -1,11 +1,11 @@
 import "server-only";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { findPromptBySlug, isFree, type PromptListing } from "@/data/prompts";
 import { messageList } from "@/i18n/messages";
 import type { Locale } from "@/i18n/routing";
 import { readPromptMarkdown } from "@/lib/promptFiles";
 import type { PromptView } from "@/lib/promptView";
-import { getPostedPrompt } from "@/server/prompts/postedPrompts";
+import { getPostedPrompt, type FileChoice } from "@/server/prompts/postedPrompts";
 
 /** A catalogue listing with its copy from the message catalogue (current locale unless given). */
 async function getCataloguePromptView(listing: PromptListing, locale?: Locale): Promise<PromptView> {
@@ -26,9 +26,17 @@ async function getCataloguePromptView(listing: PromptListing, locale?: Locale): 
   };
 }
 
-/** The prompt shown at /prompts/[slug]: a catalogue listing first, then a posted prompt; null if neither. */
-export async function getPromptView(slug: string, locale?: Locale): Promise<PromptView | null> {
+/**
+ * The prompt shown at /prompts/[slug] (in the current locale unless given): a catalogue listing first, then a
+ * posted prompt, translated when it was written in another language; null if neither. A posted prompt's file is
+ * the reviewer's translation into that locale when there is one, unless `file_choice` is "original" (the API).
+ */
+export async function getPromptView(
+  slug: string,
+  locale?: Locale,
+  file_choice: FileChoice = "reader",
+): Promise<PromptView | null> {
   const listing = findPromptBySlug(slug);
   if (listing) return getCataloguePromptView(listing, locale);
-  return getPostedPrompt(slug);
+  return getPostedPrompt(slug, locale ?? (await getLocale()), file_choice);
 }
