@@ -69,11 +69,11 @@ describe("check_output_examples", () => {
     expect(check_output_examples([{ caption: "A form", path: null, file: png }, stored()])).toBeNull();
   });
 
-  it("refuses more than six, other file types, big files and long captions", () => {
-    expect(check_output_examples(Array.from({ length: 7 }, () => stored()))).toEqual({
-      key: "tooManyImages",
-      values: { max: 6 },
-    });
+  it("accepts any number of examples", () => {
+    expect(check_output_examples(Array.from({ length: 30 }, () => stored()))).toBeNull();
+  });
+
+  it("refuses other file types, big files and long captions", () => {
     expect(check_output_examples([{ caption: "", path: null, file: { type: "image/gif", size: 10 } }])).toEqual({
       key: "imageType",
     });

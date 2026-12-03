@@ -43,11 +43,11 @@ select throws_ok(
   $$ select pg_temp.insert_post('bad-type', '[{"path": "00000000-0000-0000-0000-0000000000e1/11111111-1111-1111-1111-111111111111.svg", "caption": ""}]') $$,
   '23514', null, 'only png, jpg and webp files are listed'
 );
-select throws_ok(
-  $$ select pg_temp.insert_post('too-many', (select jsonb_agg(jsonb_build_object(
+select lives_ok(
+  $$ select pg_temp.insert_post('many-examples', (select jsonb_agg(jsonb_build_object(
        'path', '00000000-0000-0000-0000-0000000000e1/' || gen_random_uuid() || '.png', 'caption', ''))
-     from generate_series(1, 7))) $$,
-  '23514', null, 'a post holds at most six examples'
+     from generate_series(1, 30))) $$,
+  'a post holds any number of examples'
 );
 select lives_ok(
   $$ select pg_temp.insert_post('examples-post',

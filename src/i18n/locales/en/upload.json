@@ -105,7 +105,7 @@
         },
         "outputExamples": {
           "label": "Screenshots of the output",
-          "hint": "Show what the prompt produces: at least one image, up to {max}, PNG, JPEG or WebP, 2 MB each.",
+          "hint": "Show what the prompt produces: at least one image, as many as you like, PNG, JPEG or WebP, 2 MB each.",
           "captionLabel": "Caption for example {number} (optional)",
           "stored": "Example {number}, already saved",
           "remove": "Remove example {number}"
@@ -180,7 +180,6 @@
       "chooseKind": "Choose prompt, skill or agent.",
       "imageType": "Use PNG, JPEG or WebP images of up to 2 MB, in your own account.",
       "imageTooLarge": "Each image can be up to 2 MB.",
-      "tooManyImages": "Use at most {max} images.",
       "coauthorInvalid": "Pick co-authors from the search results, each once.",
       "imagesRequired": "Add at least one screenshot of what the prompt produced."
     },

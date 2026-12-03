@@ -26,7 +26,6 @@ export interface ValidationIssue {
     | "fileEmpty"
     | "imageType"
     | "imageTooLarge"
-    | "tooManyImages"
     | "imagesRequired";
   values?: Record<string, number>;
 }
@@ -39,7 +38,6 @@ export const MAX_FILE_BYTES = 200 * 1024;
 
 /** Output examples: screenshots of what the prompt produces (the bucket's own limits match; see the migration). */
 export const OUTPUT_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
-export const MAX_OUTPUT_IMAGES = 6;
 export const MAX_OUTPUT_IMAGE_BYTES = 2 * 1024 * 1024;
 export const OUTPUT_CAPTION_MAX_LENGTH = 120;
 /**
@@ -164,12 +162,12 @@ export const OUTPUT_EXAMPLE_PATH_PATTERN =
   /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/;
 
 /**
- * Required: 1 to MAX_OUTPUT_IMAGES examples (a listing shows what the prompt produces), each a PNG, JPEG or WebP of up to MAX_OUTPUT_IMAGE_BYTES (checked
- * while it is still a picked file), each caption short. Whose files they are is checked on the server.
+ * Required: at least one example (a listing shows what the prompt produces), with no upper limit, each a PNG, JPEG or
+ * WebP of up to MAX_OUTPUT_IMAGE_BYTES (checked while it is still a picked file), each caption short. Whose files they
+ * are is checked on the server.
  */
 export function check_output_examples(examples: OutputExampleDraft[]): ValidationIssue | null {
   if (examples.length === 0) return { key: "imagesRequired" };
-  if (examples.length > MAX_OUTPUT_IMAGES) return { key: "tooManyImages", values: { max: MAX_OUTPUT_IMAGES } };
   const accepted_types: readonly string[] = OUTPUT_IMAGE_TYPES;
   const files = examples.flatMap((example) => (example.file ? [example.file] : []));
   if (files.some((file) => !accepted_types.includes(file.type) || file.size === 0)) return { key: "imageType" };

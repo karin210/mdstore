@@ -105,7 +105,7 @@
         },
         "outputExamples": {
           "label": "Capturas del resultado",
-          "hint": "Muestra lo que produce el prompt: al menos una imagen, hasta {max}, PNG, JPEG o WebP, de 2 MB cada una.",
+          "hint": "Muestra lo que produce el prompt: al menos una imagen, todas las que quieras, PNG, JPEG o WebP, de 2 MB cada una.",
           "captionLabel": "Descripción del ejemplo {number} (opcional)",
           "stored": "Ejemplo {number}, ya guardado",
           "remove": "Quitar el ejemplo {number}"
@@ -180,7 +180,6 @@
       "chooseKind": "Elige prompt, skill o agente.",
       "imageType": "Usa imágenes PNG, JPEG o WebP de hasta 2 MB, de tu propia cuenta.",
       "imageTooLarge": "Cada imagen puede pesar hasta 2 MB.",
-      "tooManyImages": "Usa como máximo {max} imágenes.",
       "coauthorInvalid": "Elige coautores de los resultados de la búsqueda, una vez cada uno.",
       "imagesRequired": "Añade al menos una captura de lo que produjo el prompt."
     },

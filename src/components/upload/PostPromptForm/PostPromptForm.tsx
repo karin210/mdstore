@@ -22,7 +22,6 @@ import { createBrowserSupabase } from "@/lib/supabase/browserClient";
 import {
   LIST_LIMITS,
   MAX_COAUTHORS,
-  MAX_OUTPUT_IMAGES,
   OUTPUT_CAPTION_MAX_LENGTH,
   OUTPUT_IMAGE_TYPES,
   PROMPT_KINDS,
@@ -432,7 +431,7 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
         <PostFormField
           id="post-output-examples"
           label={t("fields.outputExamples.label")}
-          hint={t("fields.outputExamples.hint", { max: MAX_OUTPUT_IMAGES })}
+          hint={t("fields.outputExamples.hint")}
           guidanceText={getGuidanceText("outputExamples")}
         >
           <input
