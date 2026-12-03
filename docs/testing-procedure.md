@@ -237,7 +237,7 @@ Once a version's tests are recorded, the staff publish their usage and performan
 - **Which version:** `-Version` without its `v` (e.g. `3.1`) is sent with the runs and labels the revision. Approving it makes it the listing's version, the one the site and the CLI show; publishing to the live revision changes it at once. A version lower than the live one is refused.
 - **Which post:** `<prompt-folder>\publish.json` holds the post's slug: `{ "slug": "..." }`.
 - **Publishing again** updates the runs by test ID; runs an admin left out stay left out.
-- **Sign-in:** only admins can publish. Set `MDSTORE_API_URL` (e.g. `http://localhost:3000`; production by default), `MDSTORE_SUPABASE_URL` and `MDSTORE_SUPABASE_KEY` (the site's public Supabase URL and publishable key) and `MDSTORE_ADMIN_EMAIL`; the script asks for the password, or reads `MDSTORE_ADMIN_PASSWORD`.
+- **Sign-in:** only admins can publish. Set `MDSTORE_API_URL` (e.g. `http://localhost:3000`; production by default), `MDSTORE_SUPABASE_URL` and `MDSTORE_SUPABASE_KEY` (the site's public Supabase URL and publishable key) and `MDSTORE_ADMIN_EMAIL`; the script asks for the password, or reads `MDSTORE_ADMIN_PASSWORD`. The values for the local site and for production are in [`test-data.md`](test-data.md), "Local or production".
 - **Check first:** `-DryRun` prints what would be sent without signing in.
 
 Then open the review's Tests tab, uncheck any run that shouldn't count (a broken run, for example) and approve. Approving a revision with no counted run asks for a second click. The whole feature, the approval flow, the script's errors and the endpoint are described in [`test-data.md`](test-data.md).

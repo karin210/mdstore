@@ -87,7 +87,41 @@ tools\publish-prompt-test.ps1 -Prompt <prompt-folder> -Version <version> [-Revis
   | `MDSTORE_ADMIN_EMAIL`    | The admin account's email.                                                                  |
   | `MDSTORE_ADMIN_PASSWORD` | Optional. Without it the script asks for the password and doesn't echo it.                  |
 
-  For the local stack, take the URL and the publishable key from `npx supabase status`.
+  The variables last only for the PowerShell window they are set in. Set them in the window that runs the script, or in your PowerShell profile for the setup you use most.
+
+### Local or production
+
+The four variables choose where the runs go. They must all point at the same environment: the token comes from `MDSTORE_SUPABASE_URL`'s project and the site at `MDSTORE_API_URL` only accepts tokens from its own project. `.env.local` points at the local stack, so don't copy its values for production.
+
+**Local** (the site from `npm run dev`, the local Supabase stack from `npx supabase start`):
+
+```powershell
+$env:MDSTORE_API_URL      = 'http://localhost:3000'
+$env:MDSTORE_SUPABASE_URL = 'http://127.0.0.1:54321'   # "API URL" in npx supabase status
+$env:MDSTORE_SUPABASE_KEY = 'sb_publishable_…'         # "Publishable key" in npx supabase status
+$env:MDSTORE_ADMIN_EMAIL  = '<your local admin email>'
+```
+
+- The post must exist on the local site, under the slug in `publish.json`.
+- The account must be an admin in the local database ([`local-supabase-setup.md`](local-supabase-setup.md)).
+
+**Production** (`siteConfig.url`, the hosted Supabase project):
+
+```powershell
+Remove-Item Env:MDSTORE_API_URL -ErrorAction SilentlyContinue   # unset: the script uses production
+$env:MDSTORE_SUPABASE_URL = 'https://<project-ref>.supabase.co'
+$env:MDSTORE_SUPABASE_KEY = 'sb_publishable_…'
+$env:MDSTORE_ADMIN_EMAIL  = '<your production admin email>'
+```
+
+- Take the URL and the **publishable** key from the Supabase dashboard (**Project Settings → API Keys**). They are the values of `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel's Production environment. Never use the secret (`service_role`) key: the script doesn't need it.
+- `MDSTORE_API_URL` must be unset (or the production URL). A value left over from a local session sends the runs to the local site, signed with a token it rejects.
+- Before the first publish, check that production has what the script needs:
+  - **the endpoint**: the commit that added `POST /api/v1/staff/test-runs` is deployed (it is on `main`);
+  - **the database**: the test-run and version migrations are applied (`npm run db:push`);
+  - **your account**: it is in `admins` in the hosted project ([`roles-and-access.md`](roles-and-access.md)). Being an admin locally doesn't count.
+
+In both cases, run `-DryRun` first, then the same command without it.
 
 ### What it reads
 
