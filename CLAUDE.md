@@ -140,7 +140,8 @@ src/
 │  │                         MarkdownFile (a free listing's .md rendered: react-markdown + GFM, raw HTML
 │  │                         shown as text, images as their alt text, headings shifted to h3–h6),
 │  │                         PromptDetailSkeleton (its Suspense fallback), OutputExamples
-│  │                         (screenshots from `outputExamples`, placeholders while empty),
+│  │                         (screenshots from `outputExamples`, placeholders while empty; a client
+│  │                         component: each screenshot opens OutputExampleLightbox, the modal viewer),
 │  │                         TestedModels ("Tested with": TestSetups, the agents, models and
 │  │                         effort of the live revision's test runs),
 │  │                         UsagePerformance (static size, average context growth and tokens,
@@ -209,7 +210,7 @@ public/                      static files served as-is (favicon.ico, icon.svg (t
 - **Auth**: only signed-in users can post; the server action re-checks the session (`get_signed_in_user`, verified with `getClaims()`) and RLS only accepts rows whose `author_id` is the caller. The header's `AccountControl` refreshes the page on sign-in/sign-out, so the upload form disappears when the session ends.
 - **Forms** follow the global auth-form rules: validation rules live once in `src/lib/validation/` (client checks + Zod schemas for the server), form state lives in `src/lib/forms/` classes, guidance is inline under each field, and submit focuses the first wrong field. Shared field styles (`field`, `label`, `input`, `hint`, `guidance`, with `data-mark` / `data-valid`) are in `src/styles/form.module.css`; the `data-state` colours of helper chunks are element-level rules in `globals.css`.
 - **Naming**: camelCase for variables, functions, props and object keys; PascalCase for components and types; UPPER_SNAKE_CASE for module constants. snake_case appears only where an outside system owns the name: Supabase column names (`PostedPromptRow`, the insert in `src/server/prompts/actions.ts`, `DETAIL_COLUMNS`), Supabase error codes and parameters (`token_hash`, `email_change`) and cookie names (`mdstore_locale`). Until `npm run db:types` is wired into the clients, the insert's column names are not type-checked, so keep them in sync with the migration by hand.
-- **Modals and popovers**: there is no modal dialog right now. The route index's narrow-screen outline is a native `popover` that uses the shared `closeFloating` X from `src/styles/modal.module.css`; a new dismissible modal should be a native `<dialog>` (Escape, backdrop click, that same X).
+- **Modals and popovers**: the one modal dialog is `OutputExampleLightbox` (a listing's screenshots at full size: a native `<dialog>` opened with `showModal()`, previous / next buttons and arrow keys that wrap around, closed by Escape, a click on the backdrop or the X; it locks the page's scroll while open). The route index's narrow-screen outline is a native `popover`. Both use the shared `closeFloating` X from `src/styles/modal.module.css`; a new dismissible modal should follow the lightbox (native `<dialog>`, Escape, backdrop click, that same X).
 - **Titles**: format `Page | mdstore`, defined once in `src/lib/site.ts` (`titleTemplate`) and applied in the root layout; the home page uses `title.absolute` to lead with the brand.
 - **Behavioural state** uses attributes, not classes (`aria-pressed` on category filters, `data-size` on buttons, `data-token` in code previews).
 - Keep this file up to date as routes (listing pages, checkout, seller dashboard, auth) and the backend are added.

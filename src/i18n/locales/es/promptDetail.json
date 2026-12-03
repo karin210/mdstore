@@ -28,7 +28,15 @@
       "withExamples": "Lo que construyó un agente siguiendo {fileName}.",
       "comingSoon": "Pronto habrá capturas de lo que construye un agente con {fileName}.",
       "placeholder": "Ejemplo {number}",
-      "placeholderHidden": ": captura disponible pronto"
+      "placeholderHidden": ": captura disponible pronto",
+      "open": "Abrir el ejemplo {number} a tamaño completo",
+      "lightbox": {
+        "label": "Ejemplo {number} de {count}",
+        "counter": "{number} / {count}",
+        "previous": "Ejemplo anterior",
+        "next": "Ejemplo siguiente",
+        "close": "Cerrar"
+      }
     },
     "models": {
       "title": "Probado con",

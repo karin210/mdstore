@@ -43,6 +43,22 @@ export function EyeOffIcon(): ReactElement {
   );
 }
 
+export function ChevronLeftIcon(): ReactElement {
+  return (
+    <Icon>
+      <path d="m15 18-6-6 6-6" />
+    </Icon>
+  );
+}
+
+export function ChevronRightIcon(): ReactElement {
+  return (
+    <Icon>
+      <path d="m9 18 6-6-6-6" />
+    </Icon>
+  );
+}
+
 export function CopyIcon(): ReactElement {
   return (
     <Icon>

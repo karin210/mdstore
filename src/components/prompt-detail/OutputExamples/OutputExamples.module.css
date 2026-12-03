@@ -48,6 +48,19 @@
   background: var(--color-surface);
 }
 
+/* A screenshot's frame is the button that opens it full size. */
+.open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  transition: border-color var(--transition-fast);
+}
+
+.open:hover {
+  border-color: var(--color-primary);
+}
+
 .frame[data-placeholder="true"] {
   display: grid;
   place-items: center;

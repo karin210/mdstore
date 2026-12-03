@@ -1,0 +1,93 @@
+/* The reset removes the dialog's default margin, so it is centred here again. The box is filled by .figure, so a
+   click on the dialog element itself can only be a click on the backdrop. */
+.lightbox {
+  width: min(64rem, 100vw - 2 * var(--gutter));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible; /* the close button sits over the corner */
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+}
+
+.lightbox::backdrop {
+  background: var(--color-scrim);
+}
+
+/* The page behind doesn't scroll while the lightbox is open. */
+:global(html):has(.lightbox[open]) {
+  overflow: hidden;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-sm);
+}
+
+.frame {
+  position: relative; /* containing block for next/image `fill` and the arrows */
+  height: min(75dvh, 48rem);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+/* The whole screenshot, letterboxed, never cropped. */
+.image {
+  object-fit: contain;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition: background-color var(--transition-fast);
+}
+
+.arrow:hover {
+  background: var(--color-secondary);
+}
+
+.previous {
+  left: var(--space-xs);
+}
+
+.next {
+  right: var(--space-xs);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.caption {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.counter {
+  margin-left: auto;
+  color: var(--color-ink-muted);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}

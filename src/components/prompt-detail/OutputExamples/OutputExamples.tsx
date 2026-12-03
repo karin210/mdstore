@@ -1,6 +1,9 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
+import { OutputExampleLightbox } from "@/components/prompt-detail/OutputExampleLightbox/OutputExampleLightbox";
 import type { OutputExample } from "@/data/prompts";
 import utility_styles from "@/styles/utilities.module.css";
 import styles from "./OutputExamples.module.css";
@@ -13,10 +16,15 @@ interface OutputExamplesProps {
 /** Slots shown while a listing has no screenshots yet, so the section keeps its final layout. */
 const PLACEHOLDER_COUNT = 3;
 
-/** Screenshots of what the prompt produces; empty slots until the seller uploads them. */
+/**
+ * Screenshots of what the prompt produces, each opening full size in OutputExampleLightbox; empty slots until the
+ * seller uploads them. A client component for the lightbox's state; PromptListing renders it on the server and,
+ * in the upload preview, in the browser.
+ */
 export function OutputExamples({ examples, fileName }: OutputExamplesProps): ReactElement {
   const t = useTranslations("promptDetail.examples");
   const hasExamples = examples.length > 0;
+  const [open_index, set_open_index] = useState<number | null>(null);
 
   return (
     <section id="output-examples" className={styles.section} aria-labelledby="examples-title">
@@ -29,10 +37,16 @@ export function OutputExamples({ examples, fileName }: OutputExamplesProps): Rea
 
       <ul className={styles.grid}>
         {hasExamples
-          ? examples.map((example) => (
+          ? examples.map((example, index) => (
               <li key={example.src}>
                 <figure className={styles.figure}>
-                  <div className={styles.frame}>
+                  <button
+                    type="button"
+                    className={`${styles.frame} ${styles.open}`}
+                    aria-label={t("open", { number: index + 1 })}
+                    aria-haspopup="dialog"
+                    onClick={() => set_open_index(index)}
+                  >
                     <Image
                       src={example.src}
                       alt={example.alt}
@@ -43,7 +57,7 @@ export function OutputExamples({ examples, fileName }: OutputExamplesProps): Rea
                       // the upload preview shows picked images as blob: URLs, which only the browser can read.
                       unoptimized={!example.src.startsWith("/")}
                     />
-                  </div>
+                  </button>
                   {example.caption && <figcaption className={styles.caption}>{example.caption}</figcaption>}
                 </figure>
               </li>
@@ -64,6 +78,15 @@ export function OutputExamples({ examples, fileName }: OutputExamplesProps): Rea
               </li>
             ))}
       </ul>
+
+      {hasExamples && (
+        <OutputExampleLightbox
+          examples={examples}
+          open_index={open_index}
+          on_navigate={set_open_index}
+          on_close={() => set_open_index(null)}
+        />
+      )}
     </section>
   );
 }

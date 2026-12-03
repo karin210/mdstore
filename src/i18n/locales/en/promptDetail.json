@@ -28,7 +28,15 @@
       "withExamples": "What an agent built while following {fileName}.",
       "comingSoon": "Screenshots of what an agent builds with {fileName} are on their way.",
       "placeholder": "Example {number}",
-      "placeholderHidden": ": screenshot coming soon"
+      "placeholderHidden": ": screenshot coming soon",
+      "open": "Open example {number} full size",
+      "lightbox": {
+        "label": "Example {number} of {count}",
+        "counter": "{number} / {count}",
+        "previous": "Previous example",
+        "next": "Next example",
+        "close": "Close"
+      }
     },
     "models": {
       "title": "Tested with",
