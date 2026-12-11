@@ -77,7 +77,7 @@ Files are written byte for byte as published, and always to a file of their own 
 
 ## Development
 
-The CLI lives in the mdstore repository as an npm workspace (`packages/cli`); how it fits with the site and its API is in `docs/cli.md`. It has no runtime dependencies and needs Node 24.
+The CLI lives in the mdstore repository as an npm workspace (`packages/cli`); how it fits with the site and its API is in `docs/features/cli/overview.md`. It has no runtime dependencies and needs Node 24.
 
 ```sh
 npm run cli:build   # tsc → packages/cli/dist

@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "cli:build": "npm run build --workspace packages/cli",
     "cli:test": "vitest run --project cli",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --linked --schema public > src/lib/supabase/database.types.ts"
   },
