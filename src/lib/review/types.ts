@@ -6,8 +6,8 @@ import type { PromptKind } from "@/lib/validation/promptPost";
  * snake_case column names. Shared by server code and client components.
  */
 
-export type ReviewStatus = "open" | "changes_requested" | "approved" | "rejected" | "withdrawn";
-export type PostStatus = "pending" | "approved" | "rejected" | "withdrawn";
+export type ReviewStatus = "open" | "changes_requested" | "approved" | "published" | "rejected" | "withdrawn";
+export type PostStatus = "pending" | "approved" | "published" | "rejected" | "withdrawn";
 export type AuthorRole = "owner" | "coauthor";
 export type ReviewDecision = "approved" | "changes_requested" | "rejected" | "withdrawn";
 

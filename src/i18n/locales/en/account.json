@@ -82,6 +82,7 @@
       "status": {
         "pending": "Waiting for review",
         "approved": "Live",
+        "published": "Live, not reviewed",
         "rejected": "Not approved",
         "withdrawn": "Withdrawn"
       },
@@ -93,9 +94,11 @@
         "open": "A change is waiting for review.",
         "changes_requested": "A reviewer asked for changes to your proposed update.",
         "approved": "The live version is up to date.",
+        "published": "Published without review.",
         "rejected": "Your last proposed change wasn’t approved; the live version stays.",
         "withdrawn": "Your last proposed change was withdrawn; the live version stays."
       },
+      "untested": "Published without review. Push a new version from its review to send it for review.",
       "openReview": "Open review",
       "view": "View page",
       "posted": "Posted {date}",

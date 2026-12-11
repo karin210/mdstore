@@ -82,6 +82,7 @@
       "status": {
         "pending": "Esperando revisión",
         "approved": "Publicado",
+        "published": "Publicado, sin revisar",
         "rejected": "No aprobado",
         "withdrawn": "Retirado"
       },
@@ -93,9 +94,11 @@
         "open": "Hay un cambio esperando revisión.",
         "changes_requested": "Un revisor pidió cambios a tu actualización propuesta.",
         "approved": "La versión publicada está al día.",
+        "published": "Publicado sin revisión.",
         "rejected": "Tu último cambio propuesto no se aprobó; la versión publicada se mantiene.",
         "withdrawn": "Retiraste tu último cambio propuesto; la versión publicada se mantiene."
       },
+      "untested": "Publicado sin revisión. Sube una nueva versión desde su revisión para enviarlo a revisión.",
       "openReview": "Abrir revisión",
       "view": "Ver página",
       "posted": "Publicado el {date}",

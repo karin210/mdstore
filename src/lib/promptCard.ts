@@ -13,4 +13,6 @@ export interface PromptCardData {
   lineCount: number;
   worksWith: string[];
   rating: PromptRating;
+  /** Whether the card shows the reviewed badge (see PromptView.is_reviewed). */
+  is_reviewed: boolean;
 }

@@ -79,7 +79,7 @@ function focusField(field: PromptPostField): void {
 /**
  * The upload form: the fields /prompts/[slug] shows, plus the .md file. It validates as the user
  * types (rules shared with the server) and focuses the first wrong field on submit.
- * - create: posts a new prompt for review, clears itself and links to the new review.
+ * - create: publishes a new prompt at once or sends it for review, clears itself and links to it.
  * - revision: pushes a new version of an existing post to its review, then opens the review.
  */
 export function PostPromptForm(props: PostPromptFormProps): ReactElement {
@@ -97,6 +97,8 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
   const [serverIssues, setServerIssues] = useState<IssueMap>({});
   const [errorMessage, setErrorMessage] = useState<ReactNode>(null);
   const [submitted_slug, set_submitted_slug] = useState<string | null>(null);
+  const [submitted_published, set_submitted_published] = useState(false);
+  const [publish_now, set_publish_now] = useState(true);
   const [coauthors_not_added, set_coauthors_not_added] = useState<string[]>([]);
   const [note, set_note] = useState("");
   const [is_note_too_long, set_is_note_too_long] = useState(false);
@@ -259,6 +261,7 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
       setServerIssues({});
       setFormKey((key) => key + 1);
       set_submitted_slug(result.slug);
+      set_submitted_published(result.published);
       set_coauthors_not_added(result.coauthors_not_added);
       rerender();
       return;
@@ -288,6 +291,7 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
     form.markAllEdited();
     setErrorMessage(null);
     set_submitted_slug(null);
+    set_submitted_published(false);
     rerender();
     const invalidField = form.firstInvalidField;
     if (invalidField) {
@@ -305,7 +309,9 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
         showRevisionResult(await push_revision(props.post_id, form_data));
         return;
       }
-      showResult(await postPrompt(form.toFormData()));
+      const form_data = form.toFormData();
+      form_data.set("publish_now", publish_now ? "true" : "false");
+      showResult(await postPrompt(form_data));
     });
   }
 
@@ -548,6 +554,40 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
         </fieldset>
       )}
 
+      {!is_revision && (
+        <fieldset className={styles.group}>
+          <legend className={styles.legend}>{t("sections.publishing")}</legend>
+          <div className={styles.choices}>
+            <label className={styles.choice}>
+              <input
+                type="radio"
+                name="publish_now"
+                value="true"
+                checked={publish_now}
+                onChange={() => set_publish_now(true)}
+              />
+              <span className={styles.choiceBody}>
+                <span className={styles.choiceTitle}>{t("publishing.now.label")}</span>
+                <span className={styles.choiceHint}>{t("publishing.now.hint")}</span>
+              </span>
+            </label>
+            <label className={styles.choice}>
+              <input
+                type="radio"
+                name="publish_now"
+                value="false"
+                checked={!publish_now}
+                onChange={() => set_publish_now(false)}
+              />
+              <span className={styles.choiceBody}>
+                <span className={styles.choiceTitle}>{t("publishing.review.label")}</span>
+                <span className={styles.choiceHint}>{t("publishing.review.hint")}</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      )}
+
       {is_revision && (
         <fieldset className={styles.group}>
           <legend className={styles.legend}>{tReview("revise.noteSection")}</legend>
@@ -577,10 +617,15 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
 
       {submitted_slug && (
         <FormAlert tone="success">
-          {/* Locale-aware link: /es/profile#uploads in Spanish. */}
-          {t.rich("submitted", {
-            profile: (chunks) => <Link href={{ pathname: "/profile", hash: "uploads" }}>{chunks}</Link>,
-          })}
+          {submitted_published
+            ? t.rich("published", {
+                page: (chunks) => <Link href={`/prompts/${submitted_slug}`}>{chunks}</Link>,
+                profile: (chunks) => <Link href={{ pathname: "/profile", hash: "uploads" }}>{chunks}</Link>,
+              })
+            : t.rich("submitted", {
+                // Locale-aware link: /es/profile#uploads in Spanish.
+                profile: (chunks) => <Link href={{ pathname: "/profile", hash: "uploads" }}>{chunks}</Link>,
+              })}
           {coauthors_not_added.length > 0 && (
             <>
               {" "}
@@ -601,7 +646,11 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
             isBusy={isSubmitting}
           />
         ) : (
-          <SubmitButton label={t("submit")} busyLabel={t("submitting")} isBusy={isSubmitting} />
+          <SubmitButton
+            label={publish_now ? t("submitNow") : t("submit")}
+            busyLabel={publish_now ? t("submittingNow") : t("submitting")}
+            isBusy={isSubmitting}
+          />
         )}
       </div>
     </form>

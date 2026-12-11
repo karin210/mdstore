@@ -69,6 +69,7 @@ export function PromptListing({
           <span className={styles.category} {...empty("category")}>
             {category_label}
           </span>
+          {prompt.is_reviewed === true && <span className={styles.reviewedBadge}>{t("reviewedBadge")}</span>}
         </p>
         <h1 id="prompt-title" className={styles.title} {...empty("title")}>
           {prompt.title}
@@ -172,17 +173,22 @@ export function PromptListing({
         <OutputExamples examples={prompt.outputExamples} fileName={file_name_in_text} />
       </div>
 
-      <div className={styles.models}>
-        <TestedModels setups={prompt.test_summary?.setups ?? []} fileName={file_name_in_text} />
-      </div>
+      {/* Published without review: there is no test data, so these sections are left out entirely. */}
+      {prompt.is_reviewed !== false && (
+        <>
+          <div className={styles.models}>
+            <TestedModels setups={prompt.test_summary?.setups ?? []} fileName={file_name_in_text} />
+          </div>
 
-      <div className={styles.performance}>
-        <UsagePerformance
-          summary={prompt.test_summary}
-          static_tokens={has_file ? prompt.context_tokens : null}
-          fileName={file_name_in_text}
-        />
-      </div>
+          <div className={styles.performance}>
+            <UsagePerformance
+              summary={prompt.test_summary}
+              static_tokens={has_file ? prompt.context_tokens : null}
+              fileName={file_name_in_text}
+            />
+          </div>
+        </>
+      )}
 
       <section id="preview" className={styles.preview} aria-labelledby="preview-title">
         <header className={styles.previewHeader}>

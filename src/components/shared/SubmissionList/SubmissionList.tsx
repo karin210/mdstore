@@ -38,6 +38,7 @@ export async function SubmissionList({ submissions }: SubmissionListProps): Prom
               })}
             </time>
           </p>
+          {submission.status === "published" && <p className={styles.note}>{t("untested")}</p>}
           {submission.status === "approved" && submission.latest_review_status && (
             <p className={styles.note}>{t(`liveReview.${submission.latest_review_status}`)}</p>
           )}
@@ -45,7 +46,7 @@ export async function SubmissionList({ submissions }: SubmissionListProps): Prom
             <Link className={styles.link} href={`/prompts/${submission.slug}/review`}>
               {t("openReview")}
             </Link>
-            {submission.status === "approved" && (
+            {(submission.status === "approved" || submission.status === "published") && (
               <Link className={styles.link} href={`/prompts/${submission.slug}`}>
                 {t("view")}
               </Link>

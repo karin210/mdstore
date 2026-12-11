@@ -24,10 +24,11 @@ type PopularPromptRow = Pick<
   | "rating_count"
   | "rating_sum"
   | "translations"
+  | "status"
 >;
 
 const POPULAR_COLUMNS =
-  "slug, file_name, category, title, summary, author_handle, works_with, content, rating_count, rating_sum, translations";
+  "slug, file_name, category, title, summary, author_handle, works_with, content, rating_count, rating_sum, translations, status";
 
 /** A card in the reader's language: the listing's machine translation when it was written in another one. */
 function to_card(row: PopularPromptRow, locale: Locale): PromptCardData {
@@ -44,6 +45,8 @@ function to_card(row: PopularPromptRow, locale: Locale): PromptCardData {
     lineCount: splitFileLines(row.content).length,
     worksWith: row.works_with,
     rating: to_prompt_rating(row.rating_count, row.rating_sum),
+    // Approved posts went through review; published ones went live without it.
+    is_reviewed: row.status === "approved",
   };
 }
 

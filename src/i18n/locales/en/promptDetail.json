@@ -3,6 +3,7 @@
     "meta": {
       "title": "{title} ({fileName})"
     },
+    "reviewedBadge": "Reviewed",
     "breadcrumb": {
       "label": "Breadcrumb",
       "prompts": "Prompts"

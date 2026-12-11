@@ -52,7 +52,18 @@
       "sections": {
         "basics": "Lo básico",
         "file": "El archivo",
-        "coauthors": "Coautores"
+        "coauthors": "Coautores",
+        "publishing": "Cómo publicar"
+      },
+      "publishing": {
+        "now": {
+          "label": "Publicar ahora",
+          "hint": "Tu prompt se publica al instante, sin la insignia de revisado ni datos de pruebas. Puedes enviarlo a revisión más tarde desde su página de revisión."
+        },
+        "review": {
+          "label": "Enviar a revisión primero",
+          "hint": "El equipo lo prueba y lo aprueba antes de publicarlo. Los prompts revisados llevan la insignia de revisado, y su ficha muestra con qué se probaron y cómo rinden."
+        }
       },
       "fields": {
         "kind": {
@@ -140,7 +151,10 @@
       },
       "submit": "Publicar prompt",
       "submitting": "Publicando…",
+      "submitNow": "Publicar ahora",
+      "submittingNow": "Publicando…",
       "submitted": "Enviado a revisión. Puedes ver tus subidas en tu <profile>perfil</profile>.",
+      "published": "Publicado. Míralo en <page>su página</page>, o encuentra tus subidas en tu <profile>perfil</profile>.",
       "fixFields": "Algunos campos necesitan un cambio antes de publicar. Están marcados abajo.",
       "errors": {
         "unauthenticated": "Tu sesión terminó. Inicia sesión de nuevo para publicar tu prompt.",

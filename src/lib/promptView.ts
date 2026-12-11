@@ -24,6 +24,12 @@ export interface PromptView extends Omit<PromptListing, "slug"> {
   reviewStatus?: "pending" | "rejected" | "withdrawn";
   /** True for prompts posted by users (they have a review page); false for the curated catalogue. */
   isPosted?: boolean;
+  /**
+   * Whether the prompt shows the reviewed badge: an admin approved it (`true`), it was published without review
+   * (`false`: no badge, and the test sections are hidden), or it is not public yet (`undefined`). Catalogue
+   * listings and the upload preview leave it unset.
+   */
+  is_reviewed?: boolean;
   /** Readers' stars; only posted prompts can be rated, so catalogue listings have none. */
   rating?: PromptRating;
   /**

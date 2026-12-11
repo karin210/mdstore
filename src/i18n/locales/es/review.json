@@ -22,16 +22,19 @@
       "open": "Esperando revisión",
       "changes_requested": "Cambios pedidos",
       "approved": "Aprobada",
+      "published": "Publicada sin revisión",
       "rejected": "No aprobada",
       "withdrawn": "Retirada"
     },
     "postStatus": {
       "pending": "Aún no es pública",
       "approved": "Publicada",
+      "published": "Publicada, sin revisar",
       "rejected": "No es pública",
       "withdrawn": "Retirada"
     },
     "viewPage": "Ver la página",
+    "publishedNote": "Este prompt se publicó sin revisión. Para conseguir la insignia de revisado y los datos de pruebas, sube una versión (sin cambios, si quieres) y pasará a revisión del equipo. Mientras tanto, la versión publicada sigue en línea.",
     "tabs": {
       "label": "Secciones de la revisión",
       "conversation": "Conversación",

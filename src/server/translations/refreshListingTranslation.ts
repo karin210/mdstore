@@ -21,9 +21,9 @@ interface RevisionTextRow {
 
 /**
  * Translates the live revision of a posted listing and saves it (save_listing_translations), as the signed-in
- * admin: the save function refuses anyone else. Leaves refreshing the cached pages to the caller, which knows
- * whether it may use updateTag (a Server Action) or only revalidateTag (inside after()). Never throws: failures
- * are logged and the listing keeps showing its original text.
+ * visitor: an admin, or an author translating their own live post. Leaves refreshing the cached pages to the
+ * caller, which knows whether it may use updateTag (a Server Action) or only revalidateTag (inside after()).
+ * Never throws: failures are logged and the listing keeps showing its original text.
  */
 export async function refresh_listing_translation(slug: string): Promise<TranslationOutcome> {
   if (!translations_configured()) return "notConfigured";

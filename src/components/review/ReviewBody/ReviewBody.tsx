@@ -158,7 +158,7 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
           <span className={review_styles.status} data-status={post.status}>
             {t(`postStatus.${post.status}`)}
           </span>
-          {post.status === "approved" && (
+          {(post.status === "approved" || post.status === "published") && (
             <Link className={review_styles.inlineLink} href={`/prompts/${post.slug}`}>
               {t("viewPage")}
             </Link>
@@ -213,6 +213,14 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
 
           {tab === "conversation" && (
             <section className={styles.panel} aria-label={t("timeline.label")}>
+              {review.status === "published" && is_latest && can_revise && (
+                <div className={review_styles.card}>
+                  <p className={review_styles.muted}>{t("publishedNote")}</p>
+                  <Link className={review_styles.inlineLink} href={review_href(post.slug, { tab: "revise" })}>
+                    {t("tabs.revise")}
+                  </Link>
+                </div>
+              )}
               {can_answer && batch_suggestions.length > 1 && (
                 <SuggestionBatch review_id={review.id} suggestions={batch_suggestions} />
               )}

@@ -13,8 +13,8 @@ export type MyRating =
   | { state: "reader"; stars: number | null };
 
 /**
- * The visitor's standing on an approved post: signed out, one of its authors, or a reader with
- * their current stars. Null when the slug isn't an approved post (pending posts can't be rated).
+ * The visitor's standing on a live post (approved, or published without review): signed out, one of its authors, or a reader with
+ * their current stars. Null when the slug isn't a live post (pending posts can't be rated).
  * Reads the session, so it is never cached; render it inside its own <Suspense>.
  * The database checks all of this again when the rating is saved (rate_prompt()).
  */
@@ -27,7 +27,7 @@ export async function get_my_rating(slug: string): Promise<MyRating | null> {
     .from(POSTED_PROMPTS_TABLE)
     .select("id, post_authors(user_id)")
     .eq("slug", slug)
-    .eq("status", "approved")
+    .in("status", ["approved", "published"])
     .maybeSingle<{ id: string; post_authors: { user_id: string }[] }>();
   if (error) throw new Error(`Couldn't load the rating state of "${slug}": ${error.message}`);
   if (!post) return null;

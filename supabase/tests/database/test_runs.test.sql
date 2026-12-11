@@ -39,6 +39,13 @@ create function pg_temp.sha(p_text text) returns text language sql as $$
 $$;
 grant execute on function pg_temp.sha(text) to authenticated;
 
+-- The test post's id, read past row-level security, so the visibility checks count only its runs (the local
+-- database may hold real posts with public runs).
+create function pg_temp.post_id() returns uuid language sql security definer as $$
+  select id from public.posted_prompts where slug = 'runs-post';
+$$;
+grant execute on function pg_temp.post_id() to anon, authenticated;
+
 -- A pending post with two revisions: the first file, then a changed one.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000e1');
 insert into public.posted_prompts (
@@ -110,7 +117,11 @@ reset role;
 
 -- Visibility: nothing is public before approval.
 select pg_temp.act_as_anon();
-select is((select count(*)::integer from public.prompt_test_runs), 0, 'visitors see no runs of a pending post');
+select is(
+  (select count(*)::integer from public.prompt_test_runs where post_id = pg_temp.post_id()),
+  0,
+  'visitors see no runs of a pending post'
+);
 reset role;
 
 -- Approval makes revision 2 live, and its runs public.
@@ -128,18 +139,26 @@ reset role;
 
 select pg_temp.act_as_anon();
 select is(
-  (select string_agg(test_id, ',') from public.prompt_test_runs),
+  (select string_agg(test_id, ',') from public.prompt_test_runs where post_id = pg_temp.post_id()),
   't2',
   'visitors see the live revision''s runs only'
 );
 reset role;
 
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000e3');
-select is((select count(*)::integer from public.prompt_test_runs), 1, 'other users see the live runs only');
+select is(
+  (select count(*)::integer from public.prompt_test_runs where post_id = pg_temp.post_id()),
+  1,
+  'other users see the live runs only'
+);
 reset role;
 
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000e1');
-select is((select count(*)::integer from public.prompt_test_runs), 2, 'authors see every revision''s runs');
+select is(
+  (select count(*)::integer from public.prompt_test_runs where post_id = pg_temp.post_id()),
+  2,
+  'authors see every revision''s runs'
+);
 reset role;
 
 select * from finish();

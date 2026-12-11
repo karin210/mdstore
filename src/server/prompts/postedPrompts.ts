@@ -7,6 +7,7 @@ import { output_example_url } from "@/lib/outputExamples";
 import { estimate_context_tokens } from "@/lib/estimateContextTokens";
 import type { PromptView } from "@/lib/promptView";
 import { to_prompt_rating } from "@/lib/rating";
+import type { PostStatus } from "@/lib/review/types";
 import { splitFileLines } from "@/lib/splitFileLines";
 import { summarize_test_runs, TEST_RUN_COLUMNS, type TestRun } from "@/lib/testRuns/testRuns";
 import { pick_file_translation } from "@/lib/translations/fileTranslations";
@@ -33,6 +34,8 @@ export interface PostedPromptRow {
   kind: PromptKind;
   /** The tested version of the live revision, e.g. "3.1" ('1' until one is published); see the tested-version migration. */
   version: string;
+  /** pending, approved (tested through review), published (live without review), rejected or withdrawn. */
+  status: PostStatus;
   meant_for: string[];
   highlights: string[];
   usage_steps: string[];
@@ -62,7 +65,7 @@ export interface PostedPromptRow {
   post_authors: { role: "owner" | "coauthor"; joined_at: string; profiles: { username: string } | null }[];
 }
 
-export const DETAIL_COLUMNS = `slug, file_name, author_handle, title, tagline, summary, category, kind, version, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, live_revision_id, translations, file_translations, prompt_test_runs!prompt_test_runs_post_id_fkey(${TEST_RUN_COLUMNS}), post_authors(role, joined_at, profiles(username))`;
+export const DETAIL_COLUMNS = `slug, file_name, author_handle, title, tagline, summary, category, kind, version, status, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, live_revision_id, translations, file_translations, prompt_test_runs!prompt_test_runs_post_id_fkey(${TEST_RUN_COLUMNS}), post_authors(role, joined_at, profiles(username))`;
 
 /** What a list of posted prompts shows (GET /api/v1/prompts): no file content. */
 export type PostedPromptSummaryRow = Pick<
@@ -112,6 +115,9 @@ export function toPromptView(row: PostedPromptRow, locale: Locale, file_choice: 
   const translation = pick_listing_translation(row.translations, locale);
   const text = translation?.text;
   const title = text?.title ?? row.title;
+  const test_summary = summarize_test_runs(
+    (row.prompt_test_runs ?? []).filter((run) => run.revision_id === row.live_revision_id),
+  );
 
   return {
     slug: row.slug,
@@ -143,10 +149,9 @@ export function toPromptView(row: PostedPromptRow, locale: Locale, file_choice: 
     fullMarkdown: content,
     file_translated: file_translation !== null,
     isPosted: true,
+    is_reviewed: row.status === "approved" ? true : row.status === "published" ? false : undefined,
     rating: to_prompt_rating(row.rating_count, row.rating_sum),
-    test_summary: summarize_test_runs(
-      (row.prompt_test_runs ?? []).filter((run) => run.revision_id === row.live_revision_id),
-    ),
+    test_summary,
   };
 }
 

@@ -38,7 +38,12 @@ export async function ReviewQueue(): Promise<ReactElement> {
                 </span>
               </p>
               <p className={review_styles.muted}>
-                {t(item.post.status === "approved" ? "queue.kind.update" : "queue.kind.first")} ·{" "}
+                {t(
+                  item.post.status === "approved" || item.post.status === "published"
+                    ? "queue.kind.update"
+                    : "queue.kind.first",
+                )}{" "}
+                ·{" "}
                 {t("queue.item", {
                   number: item.number,
                   date: format.dateTime(new Date(item.created_at), { dateStyle: "medium", timeZone: "UTC" }),

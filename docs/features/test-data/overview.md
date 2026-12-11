@@ -1,6 +1,6 @@
 # Feature: Test Data & Tested Versions
 
-Status: built and tested on the local stack (`20261201000000_add_prompt_test_runs.sql` and `20261202000000_add_tested_version.sql` pending push to `mdstore-prod`).
+Status: built and tested on the local stack, and live on `mdstore-prod` (`20261201000000_add_prompt_test_runs.sql` and `20261202000000_add_tested_version.sql` are applied).
 
 **Sources:** [`src/lib/testRuns/testRuns.ts`](../../../src/lib/testRuns/testRuns.ts), [`src/app/api/v1/staff/test-runs/route.ts`](../../../src/app/api/v1/staff/test-runs/route.ts), [`src/components/review/TestRunsPanel/TestRunsPanel.tsx`](../../../src/components/review/TestRunsPanel/TestRunsPanel.tsx), [`src/components/prompt-detail/UsagePerformance/UsagePerformance.tsx`](../../../src/components/prompt-detail/UsagePerformance/UsagePerformance.tsx), [`TestedModels`](../../../src/components/prompt-detail/TestedModels/TestedModels.tsx), [`TestSetups`](../../../src/components/prompt-detail/TestSetups/TestSetups.tsx)
 

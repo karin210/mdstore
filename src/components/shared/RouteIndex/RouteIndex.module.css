@@ -188,6 +188,12 @@
   }
 }
 
+/* A listing published without review leaves its test sections out; hide their outline links too. */
+:global(main:not(:has(#tested-models))) .list > li:has(> .link[href="#tested-models"]),
+:global(main:not(:has(#usage-performance))) .list > li:has(> .link[href="#usage-performance"]) {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .sheet {
     transition:

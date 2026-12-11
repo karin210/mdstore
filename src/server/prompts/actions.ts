@@ -1,7 +1,8 @@
 "use server";
 
 import type { PostgrestError } from "@supabase/supabase-js";
-import { updateTag } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
+import { after } from "next/server";
 import { findPromptBySlug } from "@/data/prompts";
 import { slugify } from "@/lib/slugify";
 import { checkFileContent, PREVIEW_LINES, promptPostSchema, type PromptPostInput } from "@/lib/validation/promptPost";
@@ -19,11 +20,15 @@ import {
   type FieldErrors,
 } from "@/server/prompts/submission";
 import { createServerSupabase } from "@/server/supabase/serverClient";
+import { refresh_listing_translation } from "@/server/translations/refreshListingTranslation";
 
 export type PostPromptResult =
   | { status: "invalid"; fieldErrors: FieldErrors }
-  /** `coauthors_not_added`: named co-authors that couldn't be added (the owner can retry from the review). */
-  | { status: "submitted"; slug: string; coauthors_not_added: string[] }
+  /**
+   * `published`: the post went live at once (no review, no tested badge) rather than waiting for review.
+   * `coauthors_not_added`: named co-authors that couldn't be added (the owner can retry from the review).
+   */
+  | { status: "submitted"; slug: string; published: boolean; coauthors_not_added: string[] }
   | {
       status: "error";
       errorKey: "unauthenticated" | "usernameRequired" | "notConfigured" | "server";
@@ -46,19 +51,21 @@ async function insertPostedPrompt(
   authorId: string,
   username: string,
   slug: string,
+  status: "pending" | "published",
 ): Promise<{ error: PostgrestError | null; post_id: string | null }> {
   const supabase = await createServerSupabase();
   if (!supabase) throw new Error("Supabase is not configured");
 
   // Runs as the signed-in user: row-level security only accepts rows whose author_id is theirs.
-  // The keys are the table's snake_case column names.
-  // The status is left out on purpose: the column defaults to 'pending', so a new post waits for
-  // review. A trigger makes the poster the owner and opens review 1 with this as revision 1.
+  // The keys are the table's snake_case column names. A trigger makes the poster the owner and opens
+  // review 1 with this as revision 1; when the status is 'published' that review is born closed and
+  // revision 1 becomes live at once.
   const { data, error } = await supabase
     .from(POSTED_PROMPTS_TABLE)
     .insert({
       slug,
       kind: input.kind,
+      status,
       author_id: authorId,
       // Kept for older readers of the table; the page's byline comes from post_authors.
       author_handle: `@${username}`,
@@ -104,10 +111,10 @@ async function add_coauthors(post_id: string, usernames: string[]): Promise<stri
 }
 
 /**
- * Submits a prompt for review on behalf of the signed-in user. Every field is validated again here
- * with the same rules as the form; the author comes from the verified session, never the request.
- * The post stays pending until an admin approves it; the result carries its slug so the form can
- * link to its review.
+ * Posts a prompt on behalf of the signed-in user. Every field is validated again here with the same
+ * rules as the form; the author comes from the verified session, never the request. The `publish_now`
+ * field chooses between going live at once (status 'published', no review, no tested badge) and
+ * waiting for review (status 'pending'); the result carries its slug so the form can link to it.
  */
 export async function postPrompt(formData: FormData): Promise<PostPromptResult> {
   let profile;
@@ -133,15 +140,17 @@ export async function postPrompt(formData: FormData): Promise<PostPromptResult> 
     return { status: "invalid", fieldErrors: { file: contentIssue ?? { key: "fileType" } } };
   }
 
+  const publish_now = formData.get("publish_now") === "true";
+  const status = publish_now ? "published" : "pending";
   const baseSlug = getBaseSlug(parsed.data.title);
   let slug = baseSlug;
   let post_id: string | null;
   try {
-    let inserted = await insertPostedPrompt(parsed.data, content, profile.user_id, profile.username, slug);
+    let inserted = await insertPostedPrompt(parsed.data, content, profile.user_id, profile.username, slug, status);
     if (inserted.error?.code === UNIQUE_VIOLATION) {
       // Another post already has this title's slug: add a short random suffix and try once more.
       slug = `${baseSlug}-${crypto.randomUUID().slice(0, 6)}`;
-      inserted = await insertPostedPrompt(parsed.data, content, profile.user_id, profile.username, slug);
+      inserted = await insertPostedPrompt(parsed.data, content, profile.user_id, profile.username, slug, status);
     }
     const { error } = inserted;
     post_id = inserted.post_id;
@@ -160,5 +169,17 @@ export async function postPrompt(formData: FormData): Promise<PostPromptResult> 
 
   updateTag(POSTED_PROMPTS_TAG);
   updateTag(getPostedPromptTag(slug));
-  return { status: "submitted", slug, coauthors_not_added };
+
+  // A published post goes live untranslated, like a newly approved one: translate its listing after the
+  // response is sent, and refresh the cached pages when the translation is saved.
+  if (publish_now) {
+    after(async () => {
+      if ((await refresh_listing_translation(slug)) !== "translated") return;
+      // updateTag only works in the action itself; here the next visit refreshes the page in the background.
+      revalidateTag(POSTED_PROMPTS_TAG, "max");
+      revalidateTag(getPostedPromptTag(slug), "max");
+    });
+  }
+
+  return { status: "submitted", slug, published: publish_now, coauthors_not_added };
 }

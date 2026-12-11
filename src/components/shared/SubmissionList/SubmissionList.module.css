@@ -46,6 +46,11 @@
   color: var(--color-brand-green-strong);
 }
 
+/* Live, but not tested by the staff yet. */
+.item[data-status="published"] .badge {
+  color: var(--color-primary-text);
+}
+
 .item[data-status="rejected"] .badge {
   color: var(--color-error);
 }

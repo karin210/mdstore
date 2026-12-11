@@ -108,6 +108,16 @@
   font-weight: 600;
 }
 
+/* An admin reviewed and approved the post; posts published without review get no badge. */
+.reviewedBadge {
+  padding: 0.2em 0.7em;
+  border: 0.0625rem solid var(--color-brand-green-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-brand-green-strong);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
 .title {
   margin: 0;
   font-size: var(--text-3xl);

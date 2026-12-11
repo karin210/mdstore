@@ -6,7 +6,7 @@ export interface QueuedReview {
   number: number;
   status: ReviewStatus;
   created_at: string;
-  post: { slug: string; title: string; status: "pending" | "approved" | "rejected" | "withdrawn" };
+  post: { slug: string; title: string; status: "pending" | "approved" | "published" | "rejected" | "withdrawn" };
 }
 
 /**

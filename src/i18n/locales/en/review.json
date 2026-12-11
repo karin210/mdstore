@@ -22,16 +22,19 @@
       "open": "Waiting for review",
       "changes_requested": "Changes requested",
       "approved": "Approved",
+      "published": "Published without review",
       "rejected": "Not approved",
       "withdrawn": "Withdrawn"
     },
     "postStatus": {
       "pending": "Not public yet",
       "approved": "Live",
+      "published": "Live, not reviewed",
       "rejected": "Not public",
       "withdrawn": "Withdrawn"
     },
     "viewPage": "View the page",
+    "publishedNote": "This prompt was published without review. To get the reviewed badge and test data, push a version (unchanged, if you like) and it goes to the staff for review. The live version stays up meanwhile.",
     "tabs": {
       "label": "Review sections",
       "conversation": "Conversation",

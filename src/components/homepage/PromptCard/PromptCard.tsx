@@ -16,6 +16,7 @@ interface PromptCardProps {
 export function PromptCard({ prompt }: PromptCardProps): ReactElement {
   const t = useTranslations("prompts");
   const tCommon = useTranslations("price");
+  const tDetail = useTranslations("promptDetail");
   const tRatings = useTranslations("promptDetail.ratings");
   const format = useFormatter();
   const locale = useLocale();
@@ -33,6 +34,7 @@ export function PromptCard({ prompt }: PromptCardProps): ReactElement {
           {prompt.title}
         </Link>
       </h3>
+      {prompt.is_reviewed && <p className={styles.reviewedBadge}>{tDetail("reviewedBadge")}</p>}
       <p className={styles.rating}>
         <RatingStars average={prompt.rating.average} />
         {prompt.rating.count === 0 ? (

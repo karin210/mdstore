@@ -52,7 +52,18 @@
       "sections": {
         "basics": "The basics",
         "file": "The file",
-        "coauthors": "Co-authors"
+        "coauthors": "Co-authors",
+        "publishing": "How to publish"
+      },
+      "publishing": {
+        "now": {
+          "label": "Publish now",
+          "hint": "Your prompt goes live at once, without the reviewed badge or test data. You can send it for review later from its review page."
+        },
+        "review": {
+          "label": "Send for review first",
+          "hint": "The staff test it and approve it before it goes live. Reviewed prompts get the reviewed badge, and their listing shows what they were tested with and how they perform."
+        }
       },
       "fields": {
         "kind": {
@@ -140,7 +151,10 @@
       },
       "submit": "Post prompt",
       "submitting": "Posting…",
+      "submitNow": "Publish prompt",
+      "submittingNow": "Publishing…",
       "submitted": "Sent for review. You can see your uploads in your <profile>profile</profile>.",
+      "published": "Published. See it on <page>its page</page>, or find your uploads in your <profile>profile</profile>.",
       "fixFields": "Some fields need a change before posting. They’re marked below.",
       "errors": {
         "unauthenticated": "Your session ended. Sign in again to post your prompt.",
