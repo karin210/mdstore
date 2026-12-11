@@ -6,13 +6,13 @@ Stores individual 1–5 star ratings from signed-in readers on approved posts.
 
 ## Columns
 
-| Column | Type | Constraints / Default | Notes |
-| --- | --- | --- | --- |
-| `post_id` | `uuid` | PK (composite), `not null`, FK `posted_prompts(id)` `on delete cascade` | |
-| `user_id` | `uuid` | PK (composite), `not null`, FK `auth.users(id)` `on delete cascade` | |
-| `stars` | `smallint` | `not null`, `between 1 and 5` | |
-| `created_at` | `timestamptz` | `not null default now()` | |
-| `updated_at` | `timestamptz` | `not null default now()` | |
+| Column       | Type          | Constraints / Default                                                   | Notes |
+| ------------ | ------------- | ----------------------------------------------------------------------- | ----- |
+| `post_id`    | `uuid`        | PK (composite), `not null`, FK `posted_prompts(id)` `on delete cascade` |       |
+| `user_id`    | `uuid`        | PK (composite), `not null`, FK `auth.users(id)` `on delete cascade`     |       |
+| `stars`      | `smallint`    | `not null`, `between 1 and 5`                                           |       |
+| `created_at` | `timestamptz` | `not null default now()`                                                |       |
+| `updated_at` | `timestamptz` | `not null default now()`                                                |       |
 
 ## Behavior
 

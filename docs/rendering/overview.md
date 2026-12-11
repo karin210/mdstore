@@ -10,19 +10,19 @@
 
 ## Rendering Mode by Route
 
-| Route | Shell | Dynamic / Streaming Parts | Notes |
-| --- | --- | --- | --- |
-| `/` | Static | `PopularPrompts` (`use cache` inside `<Suspense>`) | `title.absolute` |
-| `/upload` | Static | `PostPromptSection` (session check inside `<Suspense>`) | Public steps + auth-gated form |
-| `/upload/preview` | Static | `PostPreview` (client-only `BroadcastChannel`) | Proxy-gated to signed-in users |
-| `/login` | Static | `LoginPanel` (reads URL query inside `<Suspense>`) | Client tabs + Server Actions |
-| `/profile` | Static | `AccountDetails`, `ProfileUploads`, `UsernameSlot`, `EmailSlot` | Each slot suspends independently |
-| `/my-prompts` | Static | `MyPromptsList` (session read inside `<Suspense>`) | Single block |
-| `/prompts/[slug]` | Static shell + `RouteIndexLayout` | `PromptDetail`, `AuthorBar`, `PromptRatings` | Never awaits `params` in `page.tsx`; proxy ensures real 404 |
-| `/prompts/[slug]/review` | Dynamic (`instant = false`) | `ReviewBody` (`params` + `searchParams` + session) | Proxy-gated 404 |
-| `/reviews` | Static shell | `ReviewQueue` (session + `is_admin()`) | Proxy-gated 404 |
-| `/invite/[token]` | Dynamic (`instant = false`) | `InviteBody` (`params` + session) | No auto-join on GET |
-| `[...rest]` | Dynamic (`instant = false`) | Calls `notFound()` | Renders `not-found.tsx` |
+| Route                    | Shell                             | Dynamic / Streaming Parts                                       | Notes                                                       |
+| ------------------------ | --------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- |
+| `/`                      | Static                            | `PopularPrompts` (`use cache` inside `<Suspense>`)              | `title.absolute`                                            |
+| `/upload`                | Static                            | `PostPromptSection` (session check inside `<Suspense>`)         | Public steps + auth-gated form                              |
+| `/upload/preview`        | Static                            | `PostPreview` (client-only `BroadcastChannel`)                  | Proxy-gated to signed-in users                              |
+| `/login`                 | Static                            | `LoginPanel` (reads URL query inside `<Suspense>`)              | Client tabs + Server Actions                                |
+| `/profile`               | Static                            | `AccountDetails`, `ProfileUploads`, `UsernameSlot`, `EmailSlot` | Each slot suspends independently                            |
+| `/my-prompts`            | Static                            | `MyPromptsList` (session read inside `<Suspense>`)              | Single block                                                |
+| `/prompts/[slug]`        | Static shell + `RouteIndexLayout` | `PromptDetail`, `AuthorBar`, `PromptRatings`                    | Never awaits `params` in `page.tsx`; proxy ensures real 404 |
+| `/prompts/[slug]/review` | Dynamic (`instant = false`)       | `ReviewBody` (`params` + `searchParams` + session)              | Proxy-gated 404                                             |
+| `/reviews`               | Static shell                      | `ReviewQueue` (session + `is_admin()`)                          | Proxy-gated 404                                             |
+| `/invite/[token]`        | Dynamic (`instant = false`)       | `InviteBody` (`params` + session)                               | No auto-join on GET                                         |
+| `[...rest]`              | Dynamic (`instant = false`)       | Calls `notFound()`                                              | Renders `not-found.tsx`                                     |
 
 ## Sub-Topics
 

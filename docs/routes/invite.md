@@ -26,10 +26,10 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Resolved from `[locale]`. |
-| `token` | `string` | 48-character hex invite token. |
+| Parameter | Type           | Description                    |
+| --------- | -------------- | ------------------------------ |
+| `locale`  | `"en" \| "es"` | Resolved from `[locale]`.      |
+| `token`   | `string`       | 48-character hex invite token. |
 
 ## Search Queries
 

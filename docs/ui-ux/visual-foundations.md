@@ -4,17 +4,17 @@
 
 ## Color System (Light & `prefers-color-scheme: dark`)
 
-| Role | Light Value | Dark Value | Usage |
-| --- | --- | --- | --- |
-| `--color-background` | `#f4f8f8` | `#0b1719` | Body background |
-| `--color-surface` | `#ffffff` | `#102428` | Elevated cards, inputs (`--color-input-bg`) |
-| `--color-primary` | `#31606b` | `#7db9c5` | Primary CTAs, active borders, brand accents |
-| `--color-primary-text` | `#31606b` | `#7db9c5` | Primary color as text (`6.5:1` light) |
-| `--color-secondary` | `#e2eef0` | `#143036` | Secondary buttons, cards, subtle sections |
-| `--color-tertiary` | `#c2410c` | `#ff9466` | Complement for warnings, helper tools, toasts |
-| `--color-chrome` / `--color-on-chrome` | `#31606b` / `#ffffff` | `#112a30` / `#e3eff1` | Header & footer chrome band |
-| `--color-ink` / `--color-ink-muted` | `#0e1f23` / `#4a6168` | `#e3eff1` / `#9fb7bc` | Body & secondary text |
-| `--color-border` / `--color-border-strong` | `#d1dfe2` / `#6e888e` | `#25434a` / `#5f7d84` | Card borders / `3:1` form control borders |
+| Role                                           | Light Value           | Dark Value            | Usage                                                |
+| ---------------------------------------------- | --------------------- | --------------------- | ---------------------------------------------------- |
+| `--color-background`                           | `#f4f8f8`             | `#0b1719`             | Body background                                      |
+| `--color-surface`                              | `#ffffff`             | `#102428`             | Elevated cards, inputs (`--color-input-bg`)          |
+| `--color-primary`                              | `#31606b`             | `#7db9c5`             | Primary CTAs, active borders, brand accents          |
+| `--color-primary-text`                         | `#31606b`             | `#7db9c5`             | Primary color as text (`6.5:1` light)                |
+| `--color-secondary`                            | `#e2eef0`             | `#143036`             | Secondary buttons, cards, subtle sections            |
+| `--color-tertiary`                             | `#c2410c`             | `#ff9466`             | Complement for warnings, helper tools, toasts        |
+| `--color-chrome` / `--color-on-chrome`         | `#31606b` / `#ffffff` | `#112a30` / `#e3eff1` | Header & footer chrome band                          |
+| `--color-ink` / `--color-ink-muted`            | `#0e1f23` / `#4a6168` | `#e3eff1` / `#9fb7bc` | Body & secondary text                                |
+| `--color-border` / `--color-border-strong`     | `#d1dfe2` / `#6e888e` | `#25434a` / `#5f7d84` | Card borders / `3:1` form control borders            |
 | `--color-error` / `--color-brand-green-strong` | `#b42318` / `#15803d` | `#ff9b8f` / `#5ee08f` | Traffic-light status (always paired with text/icons) |
 
 ## Typography

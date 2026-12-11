@@ -21,14 +21,14 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Resolved from the `[locale]` segment. |
+| Parameter | Type           | Description                           |
+| --------- | -------------- | ------------------------------------- |
+| `locale`  | `"en" \| "es"` | Resolved from the `[locale]` segment. |
 
 ## Search Queries
 
-| Query | Values | Purpose |
-| --- | --- | --- |
-| `next` | Relative path (default `/upload`) | Safe post-login redirect target. |
-| `mode` | `"signin" \| "signup"` | Selects the initial active tab on `LoginPanel`. |
-| `error` | `"confirm"` | Displays an email-link confirmation failure alert when redirected from `/auth/confirm`. |
+| Query   | Values                            | Purpose                                                                                 |
+| ------- | --------------------------------- | --------------------------------------------------------------------------------------- |
+| `next`  | Relative path (default `/upload`) | Safe post-login redirect target.                                                        |
+| `mode`  | `"signin" \| "signup"`            | Selects the initial active tab on `LoginPanel`.                                         |
+| `error` | `"confirm"`                       | Displays an email-link confirmation failure alert when redirected from `/auth/confirm`. |

@@ -13,6 +13,7 @@ Machine-translates approved listing metadata (`title`, `tagline`, `summary`, `hi
 ## Credential Environment Variable Names
 
 Server-only (never `NEXT_PUBLIC_`):
+
 - `AZURE_TRANSLATOR_KEY` (sent as `Ocp-Apim-Subscription-Key`)
 - `AZURE_TRANSLATOR_REGION` (sent as `Ocp-Apim-Subscription-Region`, e.g., `westus2`, `southcentralus`)
 - `AZURE_TRANSLATOR_ENDPOINT` (optional base URL)

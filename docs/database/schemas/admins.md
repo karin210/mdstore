@@ -6,9 +6,9 @@ Lists user accounts with site-wide admin privileges (reviewing submissions, publ
 
 ## Columns
 
-| Column | Type | Constraints / Default | Notes |
-| --- | --- | --- | --- |
-| `user_id` | `uuid` | PK, FK `auth.users(id)` `on delete cascade` | |
+| Column    | Type   | Constraints / Default                       | Notes |
+| --------- | ------ | ------------------------------------------- | ----- |
+| `user_id` | `uuid` | PK, FK `auth.users(id)` `on delete cascade` |       |
 
 ## Access Rules
 

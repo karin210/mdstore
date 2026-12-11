@@ -23,9 +23,9 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Active UI locale (`en` unprefixed, `es` under `/es`). |
+| Parameter | Type           | Description                                           |
+| --------- | -------------- | ----------------------------------------------------- |
+| `locale`  | `"en" \| "es"` | Active UI locale (`en` unprefixed, `es` under `/es`). |
 
 ## Search Queries
 

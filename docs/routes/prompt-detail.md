@@ -24,10 +24,10 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Resolved from the `[locale]` segment. |
-| `slug` | `string` | URL slug of the catalogue or posted prompt (`^[a-z0-9]+(-[a-z0-9]+)*$`, max 80 chars for posted prompts). |
+| Parameter | Type           | Description                                                                                               |
+| --------- | -------------- | --------------------------------------------------------------------------------------------------------- |
+| `locale`  | `"en" \| "es"` | Resolved from the `[locale]` segment.                                                                     |
+| `slug`    | `string`       | URL slug of the catalogue or posted prompt (`^[a-z0-9]+(-[a-z0-9]+)*$`, max 80 chars for posted prompts). |
 
 ## Search Queries
 

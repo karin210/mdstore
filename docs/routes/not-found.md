@@ -1,6 +1,7 @@
 # Not Found / Catch-All Route (404)
 
 **Sources:**
+
 - [`src/app/[locale]/not-found.tsx`](../../src/app/[locale]/not-found.tsx)
 - [`src/app/[locale]/[...rest]/page.tsx`](../../src/app/[locale]/[...rest]/page.tsx)
 
@@ -20,10 +21,10 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Resolved from `[locale]`. |
-| `rest` | `string[]` | Unmatched path segments (including `_unknown-prompt` from proxy rewrites). |
+| Parameter | Type           | Description                                                                |
+| --------- | -------------- | -------------------------------------------------------------------------- |
+| `locale`  | `"en" \| "es"` | Resolved from `[locale]`.                                                  |
+| `rest`    | `string[]`     | Unmatched path segments (including `_unknown-prompt` from proxy rewrites). |
 
 ## Search Queries
 

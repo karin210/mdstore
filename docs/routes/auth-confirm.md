@@ -23,15 +23,15 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Validated via `hasLocale(routing.locales, requestedLocale)` (defaults to `en`). |
+| Parameter | Type           | Description                                                                     |
+| --------- | -------------- | ------------------------------------------------------------------------------- |
+| `locale`  | `"en" \| "es"` | Validated via `hasLocale(routing.locales, requestedLocale)` (defaults to `en`). |
 
 ## Search Queries
 
-| Query | Description |
-| --- | --- |
-| `token_hash` | OTP token hash from custom Supabase email templates. |
-| `type` | OTP verification type (`signup`, `invite`, `magiclink`, `recovery`, `email_change`, `email`). |
-| `code` | PKCE authorization code from default Supabase email links. |
-| `next` | Optional post-verification relative redirect path (validated with `getSafeRedirectPath`). |
+| Query        | Description                                                                                   |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `token_hash` | OTP token hash from custom Supabase email templates.                                          |
+| `type`       | OTP verification type (`signup`, `invite`, `magiclink`, `recovery`, `email_change`, `email`). |
+| `code`       | PKCE authorization code from default Supabase email links.                                    |
+| `next`       | Optional post-verification relative redirect path (validated with `getSafeRedirectPath`).     |

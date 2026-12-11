@@ -24,10 +24,10 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Validated via `hasLocale(routing.locales, requestedLocale)` (defaults to `en`). Determines file translation selection and error message language. |
-| `slug` | `string` | Prompt slug. |
+| Parameter | Type           | Description                                                                                                                                       |
+| --------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`  | `"en" \| "es"` | Validated via `hasLocale(routing.locales, requestedLocale)` (defaults to `en`). Determines file translation selection and error message language. |
+| `slug`    | `string`       | Prompt slug.                                                                                                                                      |
 
 ## Search Queries
 

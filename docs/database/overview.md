@@ -3,6 +3,7 @@
 **Technology:** PostgreSQL 17 via Supabase (`@supabase/supabase-js`, `@supabase/ssr`). There is no ORM; the schema, constraints, RLS policies, functions, and triggers are plain SQL in [`supabase/migrations/`](../../supabase/migrations/).
 
 **Status:**
+
 - `20261110000000` and `20261114000000` are applied to the hosted project (`mdstore-prod`) and the local stack.
 - `20261116000000` through `20261203020000` are built and tested on the local stack (`20261125000000` and `20261125010000` were noted as unapplied in prior docs; apply all pending migrations to `mdstore-prod` via `npm run db:push -- --remote` together with the matching app release).
 

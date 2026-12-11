@@ -40,8 +40,10 @@ mdstore-tests/
 ## 4. Publishing Runs to mdstore
 
 Run from `mdstore-tests`:
+
 ```powershell
 tools\publish-prompt-test.ps1 -Prompt <prompt-folder> -Version <vX.Y> -DryRun
 tools\publish-prompt-test.ps1 -Prompt <prompt-folder> -Version <vX.Y>
 ```
+
 Requires `MDSTORE_SUPABASE_URL`, `MDSTORE_SUPABASE_KEY`, `MDSTORE_ADMIN_EMAIL` (and optional `MDSTORE_API_URL`, defaulting to production). Hashes `PROMPT_V<x>.md` and calls `POST /api/v1/staff/test-runs`.

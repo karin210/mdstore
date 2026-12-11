@@ -6,12 +6,12 @@ Public Supabase Storage bucket storing output preview screenshots uploaded by pr
 
 ## Bucket Configuration
 
-| Setting | Value |
-| --- | --- |
-| `id` / `name` | `output-examples` |
-| `public` | `true` (listing pages render images via public URLs) |
-| `file_size_limit` | `2097152` (2 MiB, matching `MAX_OUTPUT_IMAGE_BYTES` in `src/lib/validation/promptPost.ts`) |
-| `allowed_mime_types` | `['image/png', 'image/jpeg', 'image/webp']` (matching `OUTPUT_IMAGE_TYPES`) |
+| Setting              | Value                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `id` / `name`        | `output-examples`                                                                          |
+| `public`             | `true` (listing pages render images via public URLs)                                       |
+| `file_size_limit`    | `2097152` (2 MiB, matching `MAX_OUTPUT_IMAGE_BYTES` in `src/lib/validation/promptPost.ts`) |
+| `allowed_mime_types` | `['image/png', 'image/jpeg', 'image/webp']` (matching `OUTPUT_IMAGE_TYPES`)                |
 
 ## Path Convention & Policies
 

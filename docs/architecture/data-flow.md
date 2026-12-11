@@ -26,6 +26,7 @@ Browser Form (PostPromptForm)
 ```
 
 During review (`/prompts/[slug]/review`):
+
 - Authors push new revisions (`push_revision`), accept/reject line suggestions (`apply_suggestions`, `reject_suggestion`), or manage co-authors/invites.
 - Staff run tests locally in `mdstore-tests` and publish runs via `POST /api/v1/staff/test-runs` (`record_test_runs` RPC), matching revisions by file `sha256` or revision number.
 - Admins decide (`decide_review`): approving copies the latest revision into `posted_prompts` (`live_revision_id`), triggers `copy_live_revision_models()`, calls `updateTag()`, and schedules Azure AI Translator via `after()` -> `refresh_listing_translation()`.

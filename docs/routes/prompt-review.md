@@ -27,15 +27,15 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Resolved from `[locale]`. |
-| `slug` | `string` | Posted prompt slug. |
+| Parameter | Type           | Description               |
+| --------- | -------------- | ------------------------- |
+| `locale`  | `"en" \| "es"` | Resolved from `[locale]`. |
+| `slug`    | `string`       | Posted prompt slug.       |
 
 ## Search Queries
 
-| Query | Values | Default | Purpose |
-| --- | --- | --- | --- |
-| `review` | Integer (`>= 1`) | Latest review of the post | Selects which review number to inspect. |
-| `tab` | `"conversation" \| "file" \| "changes" \| "tests" \| "revise"` | `"conversation"` | Selects the active tab in `ReviewBody`. |
-| `revision` | Integer (`>= 1`) | Latest revision of the selected review | Selects the revision shown in `RevisionFile`, `RevisionChanges`, or `TestRunsPanel`. |
+| Query      | Values                                                         | Default                                | Purpose                                                                              |
+| ---------- | -------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
+| `review`   | Integer (`>= 1`)                                               | Latest review of the post              | Selects which review number to inspect.                                              |
+| `tab`      | `"conversation" \| "file" \| "changes" \| "tests" \| "revise"` | `"conversation"`                       | Selects the active tab in `ReviewBody`.                                              |
+| `revision` | Integer (`>= 1`)                                               | Latest revision of the selected review | Selects the revision shown in `RevisionFile`, `RevisionChanges`, or `TestRunsPanel`. |

@@ -3,6 +3,7 @@
 ## Product Visual Direction
 
 `mdstore` uses an editor- and Markdown-inspired aesthetic centered on clarity, code legibility, and verifiable prompt results:
+
 - **Brand color:** Deep muted teal `#31606b` (lifted to `#7db9c5` in dark mode), paired with teal-tinted off-white / near-black surfaces and a burnt-orange complement (`#c2410c` / `#ff9466`) for warnings and helper accents.
 - **Document metaphor:** Multi-section pages render with a Markdown-style outline (`RouteIndex` showing `home.md`, `upload.md`, `prompt.md`, `profile.md` with `#` / `##` heading markers), and the hero leads with a live code/Markdown aesthetic (`MarkdownField`).
 - **Source of truth:** All design tokens, reset, typography, and motion rules live in [`src/styles/globals.css`](../../src/styles/globals.css).

@@ -26,9 +26,9 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Resolved from the `[locale]` segment. |
+| Parameter | Type           | Description                           |
+| --------- | -------------- | ------------------------------------- |
+| `locale`  | `"en" \| "es"` | Resolved from the `[locale]` segment. |
 
 ## Search Queries
 

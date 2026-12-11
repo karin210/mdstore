@@ -2,12 +2,12 @@
 
 ## Cached Functions (`"use cache"`)
 
-| Function | File | Cache Key / Tags | Lifetime | Client Used |
-| --- | --- | --- | --- | --- |
-| `readPromptMarkdown` | [`src/lib/promptFiles.ts`](../../src/lib/promptFiles.ts) | Filesystem read | Default | None (`node:fs/promises`) |
-| `getPostedPrompt` | [`src/server/prompts/postedPrompts.ts`](../../src/server/prompts/postedPrompts.ts) | `POSTED_PROMPTS_TAG`, `posted-prompt-<slug>` | `cacheLife("hours")` | `createPublicSupabase()` (anonymous) |
-| `list_posted_prompts` | [`src/server/prompts/postedPrompts.ts`](../../src/server/prompts/postedPrompts.ts) | `POSTED_PROMPTS_TAG` | `cacheLife("hours")` | `createPublicSupabase()` (anonymous) |
-| `list_popular_prompts` | [`src/server/prompts/popularPrompts.ts`](../../src/server/prompts/popularPrompts.ts) | `POSTED_PROMPTS_TAG` | `cacheLife("hours")` | `createPublicSupabase()` (anonymous) |
+| Function               | File                                                                                 | Cache Key / Tags                             | Lifetime             | Client Used                          |
+| ---------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- | -------------------- | ------------------------------------ |
+| `readPromptMarkdown`   | [`src/lib/promptFiles.ts`](../../src/lib/promptFiles.ts)                             | Filesystem read                              | Default              | None (`node:fs/promises`)            |
+| `getPostedPrompt`      | [`src/server/prompts/postedPrompts.ts`](../../src/server/prompts/postedPrompts.ts)   | `POSTED_PROMPTS_TAG`, `posted-prompt-<slug>` | `cacheLife("hours")` | `createPublicSupabase()` (anonymous) |
+| `list_posted_prompts`  | [`src/server/prompts/postedPrompts.ts`](../../src/server/prompts/postedPrompts.ts)   | `POSTED_PROMPTS_TAG`                         | `cacheLife("hours")` | `createPublicSupabase()` (anonymous) |
+| `list_popular_prompts` | [`src/server/prompts/popularPrompts.ts`](../../src/server/prompts/popularPrompts.ts) | `POSTED_PROMPTS_TAG`                         | `cacheLife("hours")` | `createPublicSupabase()` (anonymous) |
 
 ### Safety Rules
 

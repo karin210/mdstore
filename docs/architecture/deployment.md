@@ -17,6 +17,7 @@
 ## CI Pipeline
 
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs on pushes to `main` and `dev` and on all pull requests:
+
 1. Installs Node 24 via `jdx/mise-action` (`mise.toml`).
 2. `npm ci`
 3. `npm run lint`

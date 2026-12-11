@@ -5,6 +5,7 @@
 ## Listing Sections (`listingSections.ts`)
 
 `PromptListing` renders synchronously and server-free (shared between `/prompts/[slug]` and `/upload/preview`):
+
 1. **Header & Summary** (`title`, `tagline`, byline, `summary`)
 2. **Meant for & Highlights** (technologies & bulleted highlights)
 3. **Purchase / Get Card:** Free listings show version, line count, estimated context tokens (`estimate_context_tokens`), download link (`/prompts/[slug]/download`), and `npx mdstore add <slug>` for `skill` and `agent` kinds.

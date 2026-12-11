@@ -5,6 +5,7 @@
 ## Sections
 
 The landing page renders inside `RouteIndexLayout` (`home.md`) as six sections:
+
 1. `Hero` (with lazy WebGL `MarkdownField` backdrop)
 2. `FeaturedPrompts` (wraps `PopularPrompts` in `<Suspense>` -> `FeaturedPromptGrid`)
 3. `HowItWorks`

@@ -6,15 +6,15 @@
 
 Run commands through the mise-activated shell (or `mise exec -- <cmd>`) so Node 24 is used:
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start Next.js dev server (`http://localhost:3000`) |
-| `npm run build` | Production build & TypeScript check |
-| `npm run lint` | ESLint (`eslint-config-next` + Prettier compatibility) |
-| `npm run format` / `format:check` | Write / verify Prettier formatting |
-| `npm test` / `npm run test:watch` | Run Vitest (`site` + `cli` projects) |
-| `npm run cli:build` / `npm run cli:test` | Build CLI to `packages/cli/dist` / run CLI tests |
-| `npm run db:push` / `db:test` / `db:types` | Push migrations / run pgTAP / generate DB types |
+| Command                                    | Purpose                                                |
+| ------------------------------------------ | ------------------------------------------------------ |
+| `npm run dev`                              | Start Next.js dev server (`http://localhost:3000`)     |
+| `npm run build`                            | Production build & TypeScript check                    |
+| `npm run lint`                             | ESLint (`eslint-config-next` + Prettier compatibility) |
+| `npm run format` / `format:check`          | Write / verify Prettier formatting                     |
+| `npm test` / `npm run test:watch`          | Run Vitest (`site` + `cli` projects)                   |
+| `npm run cli:build` / `npm run cli:test`   | Build CLI to `packages/cli/dist` / run CLI tests       |
+| `npm run db:push` / `db:test` / `db:types` | Push migrations / run pgTAP / generate DB types        |
 
 Pre-push verification: `npm run lint; npm run format:check; npm test; npm run build`.
 

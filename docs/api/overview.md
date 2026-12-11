@@ -11,14 +11,14 @@
 
 ## Endpoints
 
-| Method & Path | Auth | Purpose | Doc |
-| --- | --- | --- | --- |
-| `GET /api/v1/prompts` | None (public) | List catalogue & approved posted prompt summaries | [v1-prompts-list](v1-prompts-list.md) |
-| `GET /api/v1/prompts/[slug]` | None (public) | Fetch one prompt's metadata, rating, and free-file `sha256` | [v1-prompts-detail](v1-prompts-detail.md) |
-| `GET /api/v1/prompts/[slug]/file` | None (public, free only) | Download a free prompt's raw `.md` file | [v1-prompts-file](v1-prompts-file.md) |
-| `POST /api/v1/staff/test-runs` | Bearer token + `is_admin()` | Publish staff test runs and tested version for a revision | [v1-staff-test-runs](v1-staff-test-runs.md) |
+| Method & Path                     | Auth                        | Purpose                                                     | Doc                                         |
+| --------------------------------- | --------------------------- | ----------------------------------------------------------- | ------------------------------------------- |
+| `GET /api/v1/prompts`             | None (public)               | List catalogue & approved posted prompt summaries           | [v1-prompts-list](v1-prompts-list.md)       |
+| `GET /api/v1/prompts/[slug]`      | None (public)               | Fetch one prompt's metadata, rating, and free-file `sha256` | [v1-prompts-detail](v1-prompts-detail.md)   |
+| `GET /api/v1/prompts/[slug]/file` | None (public, free only)    | Download a free prompt's raw `.md` file                     | [v1-prompts-file](v1-prompts-file.md)       |
+| `POST /api/v1/staff/test-runs`    | Bearer token + `is_admin()` | Publish staff test runs and tested version for a revision   | [v1-staff-test-runs](v1-staff-test-runs.md) |
 
-*(Note: Site-facing Route Handlers `/auth/confirm` and `/prompts/[slug]/download` live under `[locale]` and are documented in [`docs/routes/`](../routes/overview.md).)*
+_(Note: Site-facing Route Handlers `/auth/confirm` and `/prompts/[slug]/download` live under `[locale]` and are documented in [`docs/routes/`](../routes/overview.md).)_
 
 ## External Integrations
 

@@ -23,9 +23,9 @@
 
 ## Route Parameters
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `locale` | `"en" \| "es"` | Resolved from `[locale]`. |
+| Parameter | Type           | Description               |
+| --------- | -------------- | ------------------------- |
+| `locale`  | `"en" \| "es"` | Resolved from `[locale]`. |
 
 ## Search Queries
 

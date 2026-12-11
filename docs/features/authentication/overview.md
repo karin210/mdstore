@@ -4,16 +4,16 @@ Supabase Auth with email and password (`@supabase/ssr` + `@supabase/supabase-js`
 
 ## Code Map
 
-| Piece | Source |
-| --- | --- |
-| Login page | [`src/app/[locale]/login/page.tsx`](../../../src/app/[locale]/login/page.tsx), [`src/components/login/`](../../../src/components/login/LoginPanel/LoginPanel.tsx) |
-| Auth actions | [`src/server/auth/actions.ts`](../../../src/server/auth/actions.ts) |
-| Email link landing | [`src/app/[locale]/auth/confirm/route.ts`](../../../src/app/[locale]/auth/confirm/route.ts) |
-| Session refresh & proxy | [`src/proxy.ts`](../../../src/proxy.ts), [`src/server/supabase/refreshSession.ts`](../../../src/server/supabase/refreshSession.ts) |
-| Verified session reader | [`src/server/auth/getSignedInUser.ts`](../../../src/server/auth/getSignedInUser.ts) |
-| Header control | [`src/components/shared/AccountControl/AccountControl.tsx`](../../../src/components/shared/AccountControl/AccountControl.tsx) |
-| Account changes | [`src/server/profiles/actions.ts`](../../../src/server/profiles/actions.ts), [`src/components/profile/`](../../../src/components/profile/AccountDetails/AccountDetails.tsx) |
-| Validation | [`src/lib/validation/credentials.ts`](../../../src/lib/validation/credentials.ts), [`username.ts`](../../../src/lib/validation/username.ts), [`accountChanges.ts`](../../../src/lib/validation/accountChanges.ts) |
+| Piece                   | Source                                                                                                                                                                                                            |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login page              | [`src/app/[locale]/login/page.tsx`](../../../src/app/[locale]/login/page.tsx), [`src/components/login/`](../../../src/components/login/LoginPanel/LoginPanel.tsx)                                                 |
+| Auth actions            | [`src/server/auth/actions.ts`](../../../src/server/auth/actions.ts)                                                                                                                                               |
+| Email link landing      | [`src/app/[locale]/auth/confirm/route.ts`](../../../src/app/[locale]/auth/confirm/route.ts)                                                                                                                       |
+| Session refresh & proxy | [`src/proxy.ts`](../../../src/proxy.ts), [`src/server/supabase/refreshSession.ts`](../../../src/server/supabase/refreshSession.ts)                                                                                |
+| Verified session reader | [`src/server/auth/getSignedInUser.ts`](../../../src/server/auth/getSignedInUser.ts)                                                                                                                               |
+| Header control          | [`src/components/shared/AccountControl/AccountControl.tsx`](../../../src/components/shared/AccountControl/AccountControl.tsx)                                                                                     |
+| Account changes         | [`src/server/profiles/actions.ts`](../../../src/server/profiles/actions.ts), [`src/components/profile/`](../../../src/components/profile/AccountDetails/AccountDetails.tsx)                                       |
+| Validation              | [`src/lib/validation/credentials.ts`](../../../src/lib/validation/credentials.ts), [`username.ts`](../../../src/lib/validation/username.ts), [`accountChanges.ts`](../../../src/lib/validation/accountChanges.ts) |
 
 ## Sub-Features
 

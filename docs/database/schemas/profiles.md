@@ -6,11 +6,11 @@ Stores one public `@username` per account for bylines, review comments, and co-a
 
 ## Columns
 
-| Column | Type | Constraints / Default | Notes |
-| --- | --- | --- | --- |
-| `user_id` | `uuid` | PK, FK `auth.users(id)` `on delete cascade` | |
-| `username` | `text` | `not null`, `^[A-Za-z0-9._-]{2,39}$` | Case-insensitive unique via `profiles_username_key` |
-| `created_at` | `timestamptz` | `not null default now()` | |
-| `username_changed_at` | `timestamptz` | Nullable | Enforces 30-day rename cooldown in `change_username()` (`20261119000000`) |
+| Column                | Type          | Constraints / Default                       | Notes                                                                     |
+| --------------------- | ------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
+| `user_id`             | `uuid`        | PK, FK `auth.users(id)` `on delete cascade` |                                                                           |
+| `username`            | `text`        | `not null`, `^[A-Za-z0-9._-]{2,39}$`        | Case-insensitive unique via `profiles_username_key`                       |
+| `created_at`          | `timestamptz` | `not null default now()`                    |                                                                           |
+| `username_changed_at` | `timestamptz` | Nullable                                    | Enforces 30-day rename cooldown in `change_username()` (`20261119000000`) |
 
 **Rule duplication:** Username pattern mirrors [`src/lib/validation/username.ts`](../../../src/lib/validation/username.ts).
