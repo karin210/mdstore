@@ -9,6 +9,8 @@ interface RevisionFileProps {
   review_id: string;
   revision_id: string;
   file_name: string;
+  /** The file shown: an extra file's path, or null for the main file. */
+  file_path: string | null;
   lines: string[];
   /** The revision's comments on its own file (the "new" side). */
   comments: LineComment[];
@@ -27,6 +29,7 @@ export function RevisionFile({
   review_id,
   revision_id,
   file_name,
+  file_path,
   lines,
   comments,
   can_comment,
@@ -82,6 +85,7 @@ export function RevisionFile({
                           revision_id={revision_id}
                           line_number={line_number}
                           side="new"
+                          file_path={file_path}
                           comments={line_comments}
                           is_form_open={is_open}
                           on_close={() => set_open_line(null)}

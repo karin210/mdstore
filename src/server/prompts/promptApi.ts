@@ -32,13 +32,25 @@ export interface PromptSummary {
   rating: PromptRating | null;
 }
 
+/** One file beside the main one, in GET /api/v1/prompts/[slug]; its text is served by /files/<path>. */
+export interface PromptExtraFile {
+  /** Its path inside the listing's folder, relative to the main file, e.g. "references/forms.md". */
+  path: string;
+  /** SHA-256 (hex) of the file /files/<path> serves; null for paid prompts. */
+  sha256: string | null;
+  lineCount: number;
+}
+
 /** GET /api/v1/prompts/[slug]: the summary plus what the CLI checks before and after downloading. */
 export interface PromptDetails extends PromptSummary {
-  /** SHA-256 (hex) of the file served by /file; null for paid prompts, whose content is never read. */
+  /** SHA-256 (hex) of the main file served by /file; null for paid prompts, whose content is never read. */
   sha256: string | null;
   worksWith: string[];
   lineCount: number;
+  /** About how many tokens every file of the listing takes together. */
   context_tokens: number;
+  /** The listing's other files, by path; empty for a single file. */
+  extraFiles: PromptExtraFile[];
 }
 
 export interface PromptListFilter {
@@ -118,6 +130,11 @@ export function to_prompt_details(prompt: PromptView): PromptDetails {
     worksWith: prompt.worksWith,
     lineCount: prompt.lineCount,
     context_tokens: prompt.context_tokens,
+    extraFiles: (prompt.extraFiles ?? []).map((file) => ({
+      path: file.path,
+      sha256: free_content === null || file.content === null ? null : sha256_hex(file.content),
+      lineCount: file.lineCount,
+    })),
   };
 }
 
@@ -133,6 +150,7 @@ export function get_api_prompt_view(slug: string): Promise<PromptView | null> {
 export const api_messages = {
   invalid_query: "The query parameters are invalid.",
   not_found: "This prompt doesn't exist.",
+  file_not_found: "This prompt has no file at that path.",
   paid: "This prompt is paid. Paid prompts can't be downloaded from the API yet.",
   server_error: "Something went wrong on our side. Please try again in a moment.",
 } as const;

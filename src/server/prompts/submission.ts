@@ -1,6 +1,13 @@
 import "server-only";
+import type { PromptKind } from "@/data/prompts";
+import { check_extra_files, compare_paths, entry_file_name, type ExtraFile } from "@/lib/listingFiles";
 import { get_post_file_name } from "@/lib/postFileName";
-import type { PromptPostField, ValidationIssue } from "@/lib/validation/promptPost";
+import {
+  checkFileContent,
+  to_files_issue,
+  type PromptPostField,
+  type ValidationIssue,
+} from "@/lib/validation/promptPost";
 
 export type FieldErrors = Partial<Record<PromptPostField, ValidationIssue>>;
 
@@ -17,6 +24,14 @@ export function read_coauthors(formData: FormData): string[] {
 function read_output_examples(formData: FormData): { path: string; caption: string }[] {
   const captions = read_list(formData, "outputExampleCaption");
   return read_list(formData, "outputExample").map((path, index) => ({ path, caption: captions[index] ?? "" }));
+}
+
+/** The extra files the form sends as two parallel lists: the files, and each one's path in the folder. */
+function read_extra_file_fields(formData: FormData): { path: string; file: File }[] {
+  const paths = read_list(formData, "extraFilePath");
+  return formData
+    .getAll("extraFile")
+    .flatMap((file, index) => (file instanceof File ? [{ path: paths[index] ?? "", file }] : []));
 }
 
 function readText(formData: FormData, field: string): string {
@@ -40,6 +55,7 @@ export function readSubmission(formData: FormData, with_note = false): Record<st
     highlights: readText(formData, "highlights"),
     usageSteps: readText(formData, "usageSteps"),
     file: formData.get("file"),
+    extraFiles: read_extra_file_fields(formData),
     outputExamples: read_output_examples(formData),
   };
   if (with_note) submission.note = readText(formData, "note");
@@ -69,4 +85,32 @@ export async function readMarkdown(file: File): Promise<string | null> {
 
 export function getFileName(file: File, slug: string): string {
   return get_post_file_name(file.name, slug);
+}
+
+/**
+ * The extra files of a submission as stored (sorted by path), or what is wrong with them: each one valid UTF-8
+ * and not blank, and the list within the database's rules (src/lib/listingFiles.ts) next to a main file stored as
+ * `file_name` with `content`.
+ */
+export async function read_submitted_extra_files(
+  files: { path: string; file: File }[],
+  kind: PromptKind,
+  file_name: string,
+  content: string,
+): Promise<{ files: ExtraFile[] } | { issue: ValidationIssue }> {
+  const extra_files: ExtraFile[] = [];
+  for (const { path, file } of files) {
+    const text = await readMarkdown(file);
+    if (text === null) return { issue: { key: "fileType" } };
+    const issue = checkFileContent(text);
+    if (issue) return { issue };
+    extra_files.push({ path, content: text });
+  }
+  const issue = check_extra_files(
+    extra_files.map((file) => ({ path: file.path, size: file.content.length })),
+    entry_file_name(kind, file_name),
+    content.length,
+  );
+  if (issue) return { issue: to_files_issue(issue) };
+  return { files: extra_files.sort((first, second) => compare_paths(first.path, second.path)) };
 }

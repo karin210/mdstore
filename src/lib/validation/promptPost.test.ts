@@ -3,8 +3,10 @@ import { prompt_kinds } from "@/data/prompts";
 import {
   check_coauthors,
   check_output_examples,
+  check_picked_files,
   checkKind,
   MAX_COAUTHORS,
+  prompt_revision_schema,
   promptPostSchema,
 } from "@/lib/validation/promptPost";
 
@@ -29,6 +31,7 @@ describe("promptPostSchema kind", () => {
     highlights: "Inline guidance",
     usageSteps: "Drop it into your repo",
     file: new File(["# Form UX\n"], "form-ux.md"),
+    extraFiles: [],
     outputExamples: [
       { path: "11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222.png", caption: "" },
     ],
@@ -50,6 +53,72 @@ describe("promptPostSchema kind", () => {
   it("refuses tools or models from the author: the staff provide them", () => {
     expect(promptPostSchema.safeParse({ ...valid_submission, worksWith: ["Claude Code"] }).success).toBe(false);
     expect(promptPostSchema.safeParse({ ...valid_submission, testedModels: [] }).success).toBe(false);
+  });
+});
+
+describe("check_picked_files", () => {
+  const file = (path: string, size = 10) => ({ path, name: path.split("/").pop() ?? path, size });
+
+  it("accepts a folder whose main file is at the top", () => {
+    const picked = { files: [file("SKILL.md"), file("references/forms.md")], entry_path: "SKILL.md" };
+    expect(check_picked_files(picked, "skill")).toBeNull();
+  });
+
+  it("asks for files, unless a revision keeps the previous ones", () => {
+    expect(check_picked_files(null, "prompt")).toEqual({ key: "fileRequired" });
+    expect(check_picked_files(null, "prompt", true)).toBeNull();
+  });
+
+  it("asks for a main file at the top of the folder", () => {
+    expect(check_picked_files({ files: [file("refs/a.md")], entry_path: "refs/a.md" }, "prompt")).toEqual({
+      key: "entryRequired",
+    });
+    expect(check_picked_files({ files: [file("a.md")], entry_path: null }, "prompt")).toEqual({
+      key: "entryRequired",
+    });
+  });
+
+  it("refuses an extra file named like a skill's SKILL.md", () => {
+    const picked = { files: [file("main.md"), file("skill.md")], entry_path: "main.md" };
+    expect(check_picked_files(picked, "skill")).toEqual({ key: "filePath" });
+    expect(check_picked_files(picked, "prompt")).toBeNull();
+  });
+
+  it("names the limit when there are too many files or too much text", () => {
+    const many = Array.from({ length: 21 }, (_, index) => file(`f${index}.md`));
+    expect(check_picked_files({ files: [file("main.md"), ...many], entry_path: "main.md" }, "prompt")).toEqual({
+      key: "filesTooMany",
+      values: { max: 20 },
+    });
+    const big = [file("a.md", 200_000), file("b.md", 200_000), file("c.md", 200_000), file("d.md", 200_000)];
+    expect(
+      check_picked_files(
+        { files: [file("main.md", 200_000), ...big, file("e.md", 100_000)], entry_path: "main.md" },
+        "prompt",
+      ),
+    ).toEqual({ key: "filesTooLarge", values: { max: 1 } });
+  });
+});
+
+describe("prompt_revision_schema files", () => {
+  it("refuses extra files without a main file: picking files replaces them all", () => {
+    const result = prompt_revision_schema.safeParse({
+      kind: "prompt",
+      title: "Form UX",
+      tagline: "Makes every form easier to fill in.",
+      summary: "Rules for labels, inline guidance and focus on submit.",
+      category: "ux-ui",
+      meantFor: "React apps",
+      highlights: "Inline guidance",
+      usageSteps: "Drop it into your repo",
+      file: null,
+      extraFiles: [{ path: "notes.md", file: new File(["x"], "notes.md") }],
+      outputExamples: [
+        { path: "11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222.png", caption: "" },
+      ],
+      note: "",
+    });
+    expect(result.error?.issues.map((issue) => [issue.path[0], issue.message])).toEqual([["file", "entryRequired"]]);
   });
 });
 

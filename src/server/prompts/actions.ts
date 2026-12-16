@@ -4,6 +4,7 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { revalidateTag, updateTag } from "next/cache";
 import { after } from "next/server";
 import { findPromptBySlug } from "@/data/prompts";
+import type { ExtraFile } from "@/lib/listingFiles";
 import { slugify } from "@/lib/slugify";
 import { checkFileContent, PREVIEW_LINES, promptPostSchema, type PromptPostInput } from "@/lib/validation/promptPost";
 import { logServerError } from "@/server/logServerError";
@@ -16,6 +17,7 @@ import {
   read_coauthors,
   readMarkdown,
   readSubmission,
+  read_submitted_extra_files,
   toFieldErrors,
   type FieldErrors,
 } from "@/server/prompts/submission";
@@ -48,6 +50,7 @@ function getBaseSlug(title: string): string {
 async function insertPostedPrompt(
   input: PromptPostInput,
   content: string,
+  extra_files: ExtraFile[],
   authorId: string,
   username: string,
   slug: string,
@@ -83,6 +86,8 @@ async function insertPostedPrompt(
       recommended_models: [],
       output_examples: input.outputExamples,
       content,
+      // The files beside the main one, when a folder was posted; checked by the table too.
+      extra_files,
       // Every post is free for now, so the form doesn't ask for a preview length.
       preview_line_count: PREVIEW_LINES.default,
     })
@@ -143,14 +148,26 @@ export async function postPrompt(formData: FormData): Promise<PostPromptResult> 
   const publish_now = formData.get("publish_now") === "true";
   const status = publish_now ? "published" : "pending";
   const baseSlug = getBaseSlug(parsed.data.title);
+  const main_text: string = content;
+  const extras = await read_submitted_extra_files(
+    parsed.data.extraFiles,
+    parsed.data.kind,
+    getFileName(parsed.data.file, baseSlug),
+    main_text,
+  );
+  if ("issue" in extras) return { status: "invalid", fieldErrors: { file: extras.issue } };
   let slug = baseSlug;
   let post_id: string | null;
   try {
-    let inserted = await insertPostedPrompt(parsed.data, content, profile.user_id, profile.username, slug, status);
+    const { user_id } = profile;
+    const username: string = profile.username;
+    const insert = (slug_to_try: string) =>
+      insertPostedPrompt(parsed.data, main_text, extras.files, user_id, username, slug_to_try, status);
+    let inserted = await insert(slug);
     if (inserted.error?.code === UNIQUE_VIOLATION) {
       // Another post already has this title's slug: add a short random suffix and try once more.
       slug = `${baseSlug}-${crypto.randomUUID().slice(0, 6)}`;
-      inserted = await insertPostedPrompt(parsed.data, content, profile.user_id, profile.username, slug, status);
+      inserted = await insert(slug);
     }
     const { error } = inserted;
     post_id = inserted.post_id;

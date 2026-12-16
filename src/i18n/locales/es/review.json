@@ -64,7 +64,8 @@
       "viewRevision": "Ver el archivo",
       "viewChanges": "Ver los cambios",
       "suggestion": "@{username} sugirió un cambio en {count, plural, one {la línea {first}} other {las líneas {first}–{last}}} de la revisión {number}",
-      "appliedSuggestions": "{count, plural, one {Aplica # sugerencia} other {Aplica # sugerencias}}"
+      "appliedSuggestions": "{count, plural, one {Aplica # sugerencia} other {Aplica # sugerencias}}",
+      "inFile": "En <code>{path}</code>"
     },
     "comment": {
       "label": "Agrega un comentario",
@@ -129,7 +130,9 @@
         "file_name": "Nombre del archivo"
       },
       "examples": "Ejemplos de resultado",
-      "lineHelpSuggest": "Selecciona un número de línea para comentarla o sugerir un cambio."
+      "lineHelpSuggest": "Selecciona un número de línea para comentarla o sugerir un cambio.",
+      "filesLabel": "Archivos de esta revisión",
+      "mainFile": "{fileName} (archivo principal)"
     },
     "changes": {
       "against": {
@@ -147,15 +150,20 @@
       "removed": "Línea eliminada",
       "added": "Línea agregada",
       "summary": "{added, plural, one {# línea agregada} other {# líneas agregadas}}, {removed, plural, one {# eliminada} other {# eliminadas}}",
-      "lineHelp": "Selecciona un número de línea para comentarla: el número antiguo en una línea eliminada, el nuevo en cualquier otra. En un número nuevo también puedes sugerir un cambio."
+      "lineHelp": "Selecciona un número de línea para comentarla: el número antiguo en una línea eliminada, el nuevo en cualquier otra. En un número nuevo también puedes sugerir un cambio.",
+      "fileStatus": {
+        "added": "Nuevo",
+        "removed": "Eliminado"
+      },
+      "unchangedFiles": "{count, plural, one {# archivo más no cambia} other {# archivos más no cambian}}: {files}"
     },
     "revise": {
       "intoActive": "Tu nueva versión se suma a la revisión #{number} y vuelve a los revisores.",
       "newReview": "Esto abre la revisión #{number}. La versión publicada se mantiene hasta que un administrador apruebe el cambio.",
       "closed": "Esta publicación está cerrada y no acepta nuevas versiones.",
       "onlyLatest": "Las nuevas versiones van a la revisión más reciente.",
-      "fileLabel": "Nuevo archivo Markdown (opcional)",
-      "fileHint": "Déjalo vacío para mantener {fileName}. Hasta 200 KB.",
+      "fileLabel": "Nuevos archivos Markdown (opcional)",
+      "fileHint": "Déjalo vacío para mantener {count, plural, =0 {{fileName}} one {{fileName} y su otro archivo} other {{fileName} y sus # otros archivos}}. Elegir archivos o una carpeta los reemplaza todos; cada archivo de hasta 200 KB.",
       "noteSection": "Para los revisores",
       "noteLabel": "Qué cambió (opcional)",
       "noteHint": "Se agrega a la conversación junto con tu versión.",

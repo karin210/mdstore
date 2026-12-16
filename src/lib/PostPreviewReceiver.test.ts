@@ -122,18 +122,45 @@ describe("PostPreviewReceiver", () => {
     const { receiver, deliver } = create_receiver();
     const file = new File(["# Hello\nworld"], "hello.md", { type: "text/markdown" });
 
-    deliver({ type: "snapshot", source_id: "a", active_at: 1, snapshot: snapshot_of({ file }) });
+    const picked = { items: [{ path: "hello.md", file }], entry_path: "hello.md" };
+    deliver({ type: "snapshot", source_id: "a", active_at: 1, snapshot: snapshot_of({ file: picked }) });
     expect(receiver.get_state().file).toBeNull();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(receiver.get_state().file).toEqual({ name: "hello.md", text: "# Hello\nworld" });
+    expect(receiver.get_state().file).toEqual({ name: "hello.md", text: "# Hello\nworld", extra_files: [] });
 
     // A fresh copy of the same file keeps the text already read.
     deliver({
       type: "snapshot",
       source_id: "a",
       active_at: 2,
-      snapshot: snapshot_of({ file: new File([file], "hello.md", { lastModified: file.lastModified }) }),
+      snapshot: snapshot_of({
+        file: {
+          items: [{ path: "hello.md", file: new File([file], "hello.md", { lastModified: file.lastModified }) }],
+          entry_path: "hello.md",
+        },
+      }),
     });
     expect(receiver.get_state().file?.text).toBe("# Hello\nworld");
+  });
+
+  it("reads a picked folder: the main file and the extra files by path", async () => {
+    const { receiver, deliver } = create_receiver();
+    const skill = new File(["# Skill"], "SKILL.md", { type: "text/markdown" });
+    const forms = new File(["# Forms"], "forms.md", { type: "text/markdown" });
+    const picked = {
+      items: [
+        { path: "references/forms.md", file: forms },
+        { path: "SKILL.md", file: skill },
+      ],
+      entry_path: "SKILL.md",
+    };
+
+    deliver({ type: "snapshot", source_id: "a", active_at: 1, snapshot: snapshot_of({ file: picked }) });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(receiver.get_state().file).toEqual({
+      name: "SKILL.md",
+      text: "# Skill",
+      extra_files: [{ path: "references/forms.md", text: "# Forms" }],
+    });
   });
 });

@@ -8,11 +8,13 @@ export type ReviewTab = (typeof REVIEW_TABS)[number];
  */
 export function review_href(
   slug: string,
-  query: { review?: number; tab?: ReviewTab; revision?: number } = {},
+  query: { review?: number; tab?: ReviewTab; revision?: number; file?: string | null } = {},
 ): { pathname: string; query: Record<string, string> } {
   const search: Record<string, string> = {};
   if (query.review !== undefined) search.review = String(query.review);
   if (query.tab && query.tab !== "conversation") search.tab = query.tab;
   if (query.revision !== undefined) search.revision = String(query.revision);
+  // An extra file of the revision (src/lib/listingFiles.ts), in the File tab; the main file needs none.
+  if (query.file) search.file = query.file;
   return { pathname: `/prompts/${slug}/review`, query: search };
 }

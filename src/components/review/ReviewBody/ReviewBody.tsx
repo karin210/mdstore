@@ -19,12 +19,13 @@ import { PostPromptForm } from "@/components/upload/PostPromptForm/PostPromptFor
 import { to_tested_models } from "@/data/aiModels";
 import { estimate_context_tokens } from "@/lib/estimateContextTokens";
 import { Link } from "@/i18n/navigation";
+import { list_listing_files, read_extra_files } from "@/lib/listingFiles";
 import { output_example_url } from "@/lib/outputExamples";
 import { get_review_revisions } from "@/lib/review/reviewView";
 import { get_suggestion_view } from "@/lib/review/suggestions";
 import { is_review_active, type Review, type Revision } from "@/lib/review/types";
 import { splitFileLines } from "@/lib/splitFileLines";
-import { read_file_translations } from "@/lib/translations/fileTranslations";
+import { extra_file_translations_of, read_file_translations } from "@/lib/translations/fileTranslations";
 import { get_review_page } from "@/server/reviews/reviewData";
 import review_page_styles from "@/styles/reviewPage.module.css";
 import review_styles from "@/styles/review.module.css";
@@ -39,6 +40,10 @@ interface ReviewBodyProps {
 function read_number(value: string | string[] | undefined): number | undefined {
   const number = Number(Array.isArray(value) ? value[0] : value);
   return Number.isInteger(number) && number > 0 ? number : undefined;
+}
+
+function read_text(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
 
 function read_tab(value: string | string[] | undefined): ReviewTab {
@@ -70,6 +75,15 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
   const selected_revision: Revision =
     review_revisions.find((revision) => revision.number === read_number(query.revision)) ??
     review_revisions[review_revisions.length - 1];
+  // The revision's files (the main file, then its extra files), and the one the File tab shows (`?file=<path>`).
+  const selected_files = list_listing_files(
+    selected_revision.file_name,
+    selected_revision.content,
+    read_extra_files(selected_revision.extra_files),
+  );
+  const requested_file = read_text(query.file);
+  const selected_file =
+    selected_files.find((file) => file.path !== null && file.path === requested_file) ?? selected_files[0];
 
   const is_author = viewer.role !== null;
   const can_take_part = is_author || viewer.is_admin;
@@ -102,6 +116,7 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
           id: comment.id,
           username: name_of(comment.author_id),
           revision_number: revision_numbers.get(comment.revision_id) ?? 0,
+          file_path: view.file_path,
           first_line: view.first_line,
           last_line: view.last_line,
           original: view.original,
@@ -117,6 +132,7 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
       id: comment.id,
       line_number: comment.line_number ?? 0,
       side: comment.line_side,
+      file_path: comment.file_path,
       username: name_of(comment.author_id),
       body: comment.body ?? "",
       date: format_date(comment.created_at),
@@ -199,6 +215,8 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                         review: is_latest ? undefined : review.number,
                         tab,
                         revision: revision.number,
+                        // The same file in another revision, when it has it (the main file otherwise).
+                        file: tab === "file" ? selected_file.path : undefined,
                       })}
                       aria-current={revision.id === selected_revision.id ? "page" : undefined}
                     >
@@ -262,12 +280,39 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                   date: format_date(selected_revision.created_at),
                 })}
               </p>
+              {selected_files.length > 1 && (
+                <nav aria-label={t("file.filesLabel")}>
+                  <ul className={styles.revisionPicker}>
+                    {selected_files.map((file) => (
+                      <li key={file.path ?? ""}>
+                        <Link
+                          className={styles.chip}
+                          href={review_href(post.slug, {
+                            review: is_latest ? undefined : review.number,
+                            tab: "file",
+                            revision: selected_revision.number,
+                            file: file.path,
+                          })}
+                          aria-current={file === selected_file ? "page" : undefined}
+                        >
+                          {file.path === null ? t("file.mainFile", { fileName: file.name }) : file.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
               <RevisionFile
+                // A fresh view per file, so an open line form never moves to another file.
+                key={`file:${selected_revision.id}:${selected_file.path ?? ""}`}
                 review_id={review.id}
                 revision_id={selected_revision.id}
-                file_name={selected_revision.file_name}
-                lines={splitFileLines(selected_revision.content)}
-                comments={line_comments.filter((comment) => comment.side === "new")}
+                file_name={selected_file.name}
+                file_path={selected_file.path}
+                lines={splitFileLines(selected_file.content)}
+                comments={line_comments.filter(
+                  (comment) => comment.side === "new" && comment.file_path === selected_file.path,
+                )}
                 can_comment={can_comment_on_lines}
                 can_answer={can_answer}
               />
@@ -300,12 +345,17 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
               )}
               {viewer.is_admin && (
                 <FileTranslationForm
-                  // A fresh form per revision, so the drafts never carry over to another one.
-                  key={selected_revision.id}
+                  // A fresh form per revision and file, so the drafts never carry over to another one.
+                  key={`translation:${selected_revision.id}:${selected_file.path ?? ""}`}
                   revision_id={selected_revision.id}
                   slug={post.slug}
-                  file_name={selected_revision.file_name}
-                  translations={read_file_translations(selected_revision.file_translations)}
+                  file_name={selected_file.name}
+                  path={selected_file.path}
+                  translations={
+                    selected_file.path === null
+                      ? read_file_translations(selected_revision.file_translations)
+                      : extra_file_translations_of(selected_revision.extra_file_translations, selected_file.path)
+                  }
                 />
               )}
             </section>
@@ -332,7 +382,7 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                 revision_number={selected_revision.number}
                 version={selected_revision.version}
                 file_name={selected_revision.file_name}
-                static_tokens={estimate_context_tokens(selected_revision.content)}
+                static_tokens={estimate_context_tokens(selected_files.map((file) => file.content).join("\n"))}
                 runs={selected_test_runs}
                 can_choose={viewer.is_admin}
               />
@@ -353,6 +403,10 @@ export async function ReviewBody({ params, searchParams }: ReviewBodyProps): Pro
                   slug={post.slug}
                   current_file_name={latest_revision_of_post.file_name}
                   current_file_text={latest_revision_of_post.content}
+                  current_extra_files={read_extra_files(latest_revision_of_post.extra_files).map((file) => ({
+                    path: file.path,
+                    text: file.content,
+                  }))}
                   // Credited like the listing's byline: the owner first, then the co-authors.
                   byline={data.authors
                     .toSorted((first, second) => Number(second.role === "owner") - Number(first.role === "owner"))

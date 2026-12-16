@@ -14,6 +14,8 @@ export interface LineComment {
   id: string;
   line_number: number;
   side: LineSide;
+  /** The file the line is in: an extra file's path, or null for the main file. */
+  file_path: string | null;
   username: string;
   body: string;
   date: string;
@@ -28,6 +30,8 @@ interface LineThreadProps {
   revision_id: string;
   line_number: number;
   side: LineSide;
+  /** The file the line is in: an extra file's path, or null for the main file. */
+  file_path: string | null;
   comments: LineComment[];
   is_form_open: boolean;
   on_close: () => void;
@@ -46,6 +50,7 @@ export function LineThread({
   revision_id,
   line_number,
   side,
+  file_path,
   comments,
   is_form_open,
   on_close,
@@ -85,7 +90,7 @@ export function LineThread({
       {is_form_open && (
         <CommentForm
           review_id={review_id}
-          line={{ revision_id, line_number, side, file_lines: side === "new" ? file_lines : undefined }}
+          line={{ revision_id, line_number, side, file_path, file_lines: side === "new" ? file_lines : undefined }}
           onDone={on_close}
         />
       )}

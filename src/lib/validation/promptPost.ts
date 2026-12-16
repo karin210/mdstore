@@ -1,5 +1,12 @@
 import { z } from "zod";
 import { prompt_kinds, promptCategories, type PromptCategory, type PromptKind } from "@/data/prompts";
+import {
+  check_extra_files,
+  entry_file_name,
+  MAX_EXTRA_FILES,
+  MAX_LISTING_CHARACTERS,
+  type ExtraFilesIssue,
+} from "@/lib/listingFiles";
 import { normalize_username, USERNAME_PATTERN } from "@/lib/validation/username";
 
 /**
@@ -24,6 +31,10 @@ export interface ValidationIssue {
     | "fileType"
     | "fileTooLarge"
     | "fileEmpty"
+    | "filesTooMany"
+    | "filePath"
+    | "filesTooLarge"
+    | "entryRequired"
     | "imageType"
     | "imageTooLarge"
     | "imagesRequired";
@@ -157,6 +168,53 @@ export function checkFileContent(content: string): ValidationIssue | null {
   return content.trim() === "" ? { key: "fileEmpty" } : null;
 }
 
+/** A picked file's metadata: its path in the folder (its name, when picked on its own) and its size in bytes. */
+export interface PickedFileMeta {
+  path: string;
+  name: string;
+  size: number;
+}
+
+/**
+ * The files of a listing as picked on the form: one .md, or a folder of them with one chosen as the main file
+ * (`entry_path`, at the top of the folder). The others become its extra files (src/lib/listingFiles.ts).
+ */
+export interface PickedFilesMeta {
+  files: PickedFileMeta[];
+  entry_path: string | null;
+}
+
+/**
+ * The picked files: a main file that passes checkFile, at the top of the folder, and extra files that pass
+ * check_extra_files. A revision may pick nothing (`is_optional`) to keep the previous version's files.
+ */
+export function check_picked_files(
+  picked: PickedFilesMeta | null,
+  kind: PromptKind,
+  is_optional = false,
+): ValidationIssue | null {
+  if (!picked || picked.files.length === 0) return is_optional ? null : { key: "fileRequired" };
+  const entry = picked.files.find((file) => file.path === picked.entry_path);
+  if (!entry || entry.path.includes("/")) return { key: "entryRequired" };
+  const entry_issue = checkFile(entry);
+  if (entry_issue) return entry_issue;
+  const extras = picked.files.filter((file) => file !== entry);
+  if (extras.some((file) => !/\.md$/i.test(file.name))) return { key: "fileType" };
+  const issue = check_extra_files(
+    extras.map((file) => ({ path: file.path, size: file.size })),
+    entry_file_name(kind, entry.path),
+    entry.size,
+  );
+  return issue ? to_files_issue(issue) : null;
+}
+
+/** A check_extra_files result as a field issue, with the limit its message names. */
+export function to_files_issue(issue: ExtraFilesIssue): ValidationIssue {
+  if (issue === "filesTooMany") return { key: issue, values: { max: MAX_EXTRA_FILES } };
+  if (issue === "filesTooLarge") return { key: issue, values: { max: MAX_LISTING_CHARACTERS / 1_048_576 } };
+  return { key: issue };
+}
+
 /** Where an example is stored: the uploader's folder, then a file named by a random id. */
 export const OUTPUT_EXAMPLE_PATH_PATTERN =
   /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/;
@@ -241,6 +299,22 @@ const prompt_post_object = z.strictObject({
   file: z
     .custom<File>((value) => value instanceof File, { message: "fileRequired" })
     .superRefine(asRefinement(checkFile)),
+  /**
+   * The files beside the main one, when a folder was picked: each a .md of up to MAX_FILE_BYTES with its path in
+   * the folder. The paths, their limits and the total are checked by the actions with check_extra_files, once the
+   * main file's stored name is known.
+   */
+  extraFiles: z
+    .array(z.strictObject({ path: z.string(), file: z.custom<File>((value) => value instanceof File) }))
+    .superRefine(
+      asRefinement((files: { path: string; file: File }[]) => {
+        for (const { file } of files) {
+          const issue = checkFile(file);
+          if (issue) return issue;
+        }
+        return null;
+      }),
+    ),
   /** New uploads (in the poster's folder) and, for a revision, examples kept from the previous version. */
   outputExamples: output_examples_schema,
 });
@@ -262,15 +336,22 @@ export const REVISION_NOTE_MAX_LENGTH = 1000;
  * A new revision of an existing post: the same fields, a file that may be left out to keep the
  * previous one, and an optional note for the reviewers.
  */
-export const prompt_revision_schema = prompt_post_object.extend({
-  file: z
-    .custom<File | null>((value) => value === null || value instanceof File, { message: "fileRequired" })
-    .superRefine(asRefinement((file: File | null) => checkFile(file, true)))
-    .transform((file) => (file && file.name !== "" ? file : null)),
-  note: z
-    .string()
-    .max(REVISION_NOTE_MAX_LENGTH, { message: "tooLong" })
-    .transform((value) => value.trim()),
-});
+export const prompt_revision_schema = prompt_post_object
+  .extend({
+    file: z
+      .custom<File | null>((value) => value === null || value instanceof File, { message: "fileRequired" })
+      .superRefine(asRefinement((file: File | null) => checkFile(file, true)))
+      .transform((file) => (file && file.name !== "" ? file : null)),
+    note: z
+      .string()
+      .max(REVISION_NOTE_MAX_LENGTH, { message: "tooLong" })
+      .transform((value) => value.trim()),
+  })
+  // Picking files replaces the whole set, so extra files can't come without a main file.
+  .superRefine((input, ctx) => {
+    if (input.file === null && input.extraFiles.length > 0) {
+      ctx.addIssue({ code: "custom", path: ["file"], message: "entryRequired" });
+    }
+  });
 
 export type PromptRevisionInput = z.output<typeof prompt_revision_schema>;

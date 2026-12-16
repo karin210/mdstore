@@ -51,7 +51,7 @@
       },
       "sections": {
         "basics": "Lo básico",
-        "file": "El archivo",
+        "file": "Los archivos",
         "coauthors": "Coautores",
         "publishing": "Cómo publicar"
       },
@@ -111,8 +111,14 @@
           "remove": "Quitar el elemento {number}"
         },
         "file": {
-          "label": "Archivo Markdown",
-          "hint": "Tu archivo .md, de hasta 200 KB."
+          "label": "Archivos Markdown",
+          "hint": "Un archivo .md, o varios elegidos a la vez. Cada uno de hasta 200 KB.",
+          "folderLabel": "O una carpeta entera",
+          "folderHint": "La carpeta de una skill, por ejemplo. Se guarda cada archivo .md con su ruta (hasta 20 además del principal, 1 MB en total); los demás archivos se dejan fuera.",
+          "mainLegend": "Archivo principal",
+          "mainHint": "El archivo que los agentes cargan primero: el SKILL.md de una skill, el propio prompt o la definición del agente. Tiene que estar en la raíz de la carpeta; los demás lo acompañan.",
+          "skipped": "{count, plural, one {Se dejó fuera # archivo} other {Se dejaron fuera # archivos}} (no son Markdown, o están ocultos): {paths}",
+          "clear": "Quitar los archivos"
         },
         "outputExamples": {
           "label": "Capturas del resultado",
@@ -195,7 +201,11 @@
       "imageType": "Usa imágenes PNG, JPEG o WebP de hasta 2 MB, de tu propia cuenta.",
       "imageTooLarge": "Cada imagen puede pesar hasta 2 MB.",
       "coauthorInvalid": "Elige coautores de los resultados de la búsqueda, una vez cada uno.",
-      "imagesRequired": "Añade al menos una captura de lo que produjo el prompt."
+      "imagesRequired": "Añade al menos una captura de lo que produjo el prompt.",
+      "filesTooMany": "Hasta {max} archivos además del principal.",
+      "filePath": "La ruta de un archivo no es válida. Usa letras, números, puntos, guiones y guiones bajos, hasta cuatro carpetas de profundidad, cada ruta una sola vez, y no le pongas a otro archivo el nombre del principal.",
+      "filesTooLarge": "Todos los archivos juntos pueden ocupar hasta {max} MB.",
+      "entryRequired": "Elige el archivo principal: uno de la raíz de la carpeta."
     },
     "outline": {
       "file": "upload.md",

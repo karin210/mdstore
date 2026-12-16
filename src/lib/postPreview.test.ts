@@ -55,7 +55,7 @@ describe("build_preview_listing", () => {
         category: "ux-ui",
         highlights: "First\n\n  Second  \n",
       }),
-      file: { name: "My Form Rules.md", text },
+      file: { name: "My Form Rules.md", text, extra_files: [] },
       image_urls: new Map(),
     });
 
@@ -77,11 +77,33 @@ describe("build_preview_listing", () => {
     const text = Array.from({ length: 30 }, (_, index) => `l${index}`).join("\n");
     const { prompt } = build_preview_listing({
       snapshot: snapshot_of({ title: "Renamed" }, { post_slug: "original-slug" }),
-      file: { name: "original-slug.md", text },
+      file: { name: "original-slug.md", text, extra_files: [] },
       image_urls: new Map(),
     });
 
     expect(prompt.slug).toBe("original-slug");
+  });
+
+  it("lists a folder's extra files by path, counted in the context estimate", () => {
+    const { prompt } = build_preview_listing({
+      snapshot: snapshot_of({ title: "Skill" }),
+      file: {
+        name: "SKILL.md",
+        text: "a".repeat(400),
+        extra_files: [
+          { path: "references/b.md", text: "b".repeat(400) },
+          { path: "notes.md", text: "line 1\nline 2" },
+        ],
+      },
+      image_urls: new Map(),
+    });
+
+    expect(prompt.extraFiles?.map((file) => [file.path, file.lineCount])).toEqual([
+      ["notes.md", 2],
+      ["references/b.md", 1],
+    ]);
+    // About 815 characters in all: 200 tokens, where the main file alone would be 100.
+    expect(prompt.context_tokens).toBe(200);
   });
 
   it("lists only the examples that have a browser URL", () => {

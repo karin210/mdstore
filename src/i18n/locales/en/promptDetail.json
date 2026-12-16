@@ -22,7 +22,8 @@
       "contextNote": "What the file takes up in your agent's context window. Load only the files your task needs.",
       "freeNote": "Free: download the full .md and drop it into your repo.",
       "cliNote": "Install with the CLI: `{command}`",
-      "paidNote": "Checkout opens soon. Once bought, the full file is delivered as a .md download, future versions included."
+      "paidNote": "Checkout opens soon. Once bought, the full file is delivered as a .md download, future versions included.",
+      "freeFolderNote": "Free: download the folder as a .zip, with the main file and its {count, plural, one {# other file} other {# other files}}, and unzip it into your repo."
     },
     "examples": {
       "title": "Output examples",
@@ -70,7 +71,11 @@
       "paidNote": "The first lines of {fileName}, exactly as your agent will read them.",
       "translatedNote": "Translated from the original by the mdstore reviewers. The staff's tests ran on the original, which the CLI and the API serve.",
       "moreLines": "{count, plural, one {# more line} other {# more lines}}",
-      "fullLabel": "Full {fileName}"
+      "fullLabel": "Full {fileName}",
+      "extraFilesTitle": "{count, plural, one {# more file} other {# more files}} in the folder",
+      "extraFilesNote": "They sit beside {fileName}, at these paths. Your agent reads them when the main file points to them.",
+      "lines": "{count, plural, one {# line} other {# lines}}",
+      "translatedFile": "translated by the reviewers"
     },
     "usage": "Suggested use",
     "unnamedFile": "your file",

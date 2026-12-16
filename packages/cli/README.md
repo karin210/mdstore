@@ -39,7 +39,7 @@ Each listing has a kind, set by its author. The CLI installs two of them, into t
 
 A `prompt` is not installed by the CLI: copy it or download it from its page on mdstore.
 
-Files are written byte for byte as published, and always to a file of their own that the CLI owns, so installing never touches your own files. A skill is one `SKILL.md` for now; skills that carry more files are not supported yet.
+Files are written byte for byte as published, and always to files of their own that the CLI owns, so installing never touches your own files. A listing can be a folder: its other files (a skill's `references/forms.md`, say) go beside the main file, each checked against its own SHA-256, and the lockfile records them so `update` can refresh them and remove the ones a new version dropped (only while you haven't edited them). An agent with other files needs `--path`, because an agents folder reads every `.md` in it as an agent.
 
 `--path <file>` writes a skill or an agent exactly there instead (it must stay inside the project). A prompt is refused with or without it.
 

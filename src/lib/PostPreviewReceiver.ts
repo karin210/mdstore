@@ -1,3 +1,4 @@
+import type { PostFiles } from "@/lib/forms/PromptPostForm";
 import { output_example_url } from "@/lib/outputExamples";
 import {
   POST_PREVIEW_CHANNEL,
@@ -56,8 +57,10 @@ function get_browser_deps(): PostPreviewReceiverDeps {
  * Identifies a picked file across messages: each message carries a fresh copy of the File, so object identity
  * can't tell whether the author picked another one.
  */
-function get_file_key(file: File): string {
-  return `${file.name}:${file.size}:${file.lastModified}`;
+/** Identifies a set of picked files (and which is the main one), so an unchanged set isn't read again. */
+function get_files_key(files: PostFiles): string {
+  const items = files.items.map(({ path, file }) => `${path}:${file.name}:${file.size}:${file.lastModified}`);
+  return `${files.entry_path ?? ""}|${items.join("|")}`;
 }
 
 /**
@@ -142,19 +145,30 @@ export class PostPreviewReceiver {
     });
   }
 
-  /** The file to show now; a newly picked one is read in the background and shown once read. */
+  /** The files to show now; newly picked ones are read in the background and shown once read. */
   private get_file(snapshot: PostPreviewSnapshot): PreviewFile | null {
-    const picked_file = snapshot.values.file;
-    if (!picked_file) {
+    const picked = snapshot.values.file;
+    const entry = picked?.items.find((item) => item.path === picked.entry_path);
+    if (!picked || !entry) {
       this.file_key = null;
       return snapshot.current_file;
     }
-    const key = get_file_key(picked_file);
+    const key = get_files_key(picked);
     if (key === this.file_key) return this.state.file;
     this.file_key = key;
-    void picked_file.text().then((text) => {
-      if (this.file_key === key) this.set_state({ file: { name: picked_file.name, text } });
-    });
+    void Promise.all(picked.items.map(async (item) => ({ path: item.path, text: await item.file.text() }))).then(
+      (texts) => {
+        if (this.file_key !== key) return;
+        const entry_text = texts.find((text) => text.path === entry.path)?.text ?? "";
+        this.set_state({
+          file: {
+            name: entry.file.name,
+            text: entry_text,
+            extra_files: texts.filter((text) => text.path !== entry.path),
+          },
+        });
+      },
+    );
     return null;
   }
 

@@ -5,12 +5,13 @@ import type { PromptCategory, PromptKind } from "@/data/prompts";
 import type { Locale } from "@/i18n/routing";
 import { output_example_url } from "@/lib/outputExamples";
 import { estimate_context_tokens } from "@/lib/estimateContextTokens";
+import { read_extra_files } from "@/lib/listingFiles";
 import type { PromptView } from "@/lib/promptView";
 import { to_prompt_rating } from "@/lib/rating";
 import type { PostStatus } from "@/lib/review/types";
 import { splitFileLines } from "@/lib/splitFileLines";
 import { summarize_test_runs, TEST_RUN_COLUMNS, type TestRun } from "@/lib/testRuns/testRuns";
-import { pick_file_translation } from "@/lib/translations/fileTranslations";
+import { pick_extra_file_translation, pick_file_translation } from "@/lib/translations/fileTranslations";
 import { pick_listing_translation } from "@/lib/translations/listingTranslations";
 import { to_output_examples } from "@/server/prompts/outputExamples";
 import { POSTED_PROMPTS_TABLE, SLUG_PATTERN } from "@/server/prompts/postedPromptsTable";
@@ -56,6 +57,10 @@ export interface PostedPromptRow {
   translations: unknown;
   /** The live revision's .md file in other languages, added by a reviewer ('{}' for none); see src/lib/translations. */
   file_translations: unknown;
+  /** The listing's other files beside the main one ('[]' for a single file); see src/lib/listingFiles.ts. */
+  extra_files: unknown;
+  /** Their translations by a reviewer: { "<locale>": { "<path>": "<file>" } } ('{}' for none). */
+  extra_file_translations: unknown;
   /**
    * Test runs the reader may see (embedded from prompt_test_runs): visitors get the live revision's only, authors
    * and admins every revision's, so toPromptView keeps the live revision's.
@@ -65,7 +70,7 @@ export interface PostedPromptRow {
   post_authors: { role: "owner" | "coauthor"; joined_at: string; profiles: { username: string } | null }[];
 }
 
-export const DETAIL_COLUMNS = `slug, file_name, author_handle, title, tagline, summary, category, kind, version, status, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, live_revision_id, translations, file_translations, prompt_test_runs!prompt_test_runs_post_id_fkey(${TEST_RUN_COLUMNS}), post_authors(role, joined_at, profiles(username))`;
+export const DETAIL_COLUMNS = `slug, file_name, author_handle, title, tagline, summary, category, kind, version, status, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, rating_count, rating_sum, live_revision_id, translations, file_translations, extra_files, extra_file_translations, prompt_test_runs!prompt_test_runs_post_id_fkey(${TEST_RUN_COLUMNS}), post_authors(role, joined_at, profiles(username))`;
 
 /** What a list of posted prompts shows (GET /api/v1/prompts): no file content. */
 export type PostedPromptSummaryRow = Pick<
@@ -112,6 +117,13 @@ export function toPromptView(row: PostedPromptRow, locale: Locale, file_choice: 
   const file_translation = file_choice === "reader" ? pick_file_translation(row.file_translations, locale) : null;
   const content = file_translation ?? row.content;
   const lines = splitFileLines(content);
+  // The extra files follow the same choice, one by one: a file a reviewer hasn't translated stays as written.
+  const extra_files = read_extra_files(row.extra_files).map((file) => {
+    const translated =
+      file_choice === "reader" ? pick_extra_file_translation(row.extra_file_translations, locale, file.path) : null;
+    const text = translated ?? file.content;
+    return { path: file.path, content: text, lineCount: splitFileLines(text).length, translated: translated !== null };
+  });
   const translation = pick_listing_translation(row.translations, locale);
   const text = translation?.text;
   const title = text?.title ?? row.title;
@@ -129,7 +141,8 @@ export function toPromptView(row: PostedPromptRow, locale: Locale, file_choice: 
     // Posting is free for now; paid posts arrive with checkout.
     priceUsd: 0,
     lineCount: lines.length,
-    context_tokens: estimate_context_tokens(content),
+    // Everything the agent may load: the main file and the extra files beside it.
+    context_tokens: estimate_context_tokens([content, ...extra_files.map((file) => file.content)].join("\n")),
     worksWith: row.works_with,
     tested_models: to_tested_models(row.tested_models, row.recommended_models),
     excerpt: lines.slice(0, row.preview_line_count).join("\n"),
@@ -148,6 +161,7 @@ export function toPromptView(row: PostedPromptRow, locale: Locale, file_choice: 
     translated_from: translation?.source_locale,
     fullMarkdown: content,
     file_translated: file_translation !== null,
+    extraFiles: extra_files,
     isPosted: true,
     is_reviewed: row.status === "approved" ? true : row.status === "published" ? false : undefined,
     rating: to_prompt_rating(row.rating_count, row.rating_sum),

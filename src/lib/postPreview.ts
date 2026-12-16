@@ -2,6 +2,7 @@ import type { TestedModel } from "@/data/aiModels";
 import type { OutputExample, PromptCategory } from "@/data/prompts";
 import { estimate_context_tokens } from "@/lib/estimateContextTokens";
 import type { PromptPostValues } from "@/lib/forms/PromptPostForm";
+import { compare_paths } from "@/lib/listingFiles";
 import { get_post_file_name } from "@/lib/postFileName";
 import type { ListingEmptyField, PromptListingView } from "@/lib/promptView";
 import { slugify } from "@/lib/slugify";
@@ -32,10 +33,11 @@ export interface PostPreviewSnapshot {
   tested_with: { works_with: string[]; tested_models: TestedModel[] };
 }
 
-/** A Markdown file as the preview reads it. */
+/** The listing's files as the preview reads them: the main file and the extra files beside it, by path. */
 export interface PreviewFile {
   name: string;
   text: string;
+  extra_files: { path: string; text: string }[];
 }
 
 export type PostPreviewMessage =
@@ -109,7 +111,9 @@ export function build_preview_listing({ snapshot, file, image_urls }: PreviewLis
       // Posting is free for now, like every posted prompt.
       priceUsd: 0,
       lineCount: file_lines.length,
-      context_tokens: file ? estimate_context_tokens(file.text) : 0,
+      context_tokens: file
+        ? estimate_context_tokens([file.text, ...file.extra_files.map((extra) => extra.text)].join("\n"))
+        : 0,
       worksWith: snapshot.tested_with.works_with,
       tested_models: snapshot.tested_with.tested_models,
       excerpt: file_lines.slice(0, PREVIEW_LINES.default).join("\n"),
@@ -121,6 +125,14 @@ export function build_preview_listing({ snapshot, file, image_urls }: PreviewLis
       highlights: get_list("highlights"),
       usageSteps: get_list("usageSteps"),
       fullMarkdown: file ? file.text : null,
+      extraFiles: (file?.extra_files ?? [])
+        .map((extra) => ({
+          path: extra.path,
+          content: extra.text,
+          lineCount: splitFileLines(extra.text).length,
+          translated: false,
+        }))
+        .sort((first, second) => compare_paths(first.path, second.path)),
       // Not rated yet: the listing shows "No ratings yet", as a new post does once approved.
       rating: { average: 0, count: 0 },
     },

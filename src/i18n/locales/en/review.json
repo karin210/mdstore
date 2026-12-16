@@ -64,7 +64,8 @@
       "viewRevision": "View the file",
       "viewChanges": "View the changes",
       "suggestion": "@{username} suggested a change to {count, plural, one {line {first}} other {lines {first}–{last}}} of revision {number}",
-      "appliedSuggestions": "{count, plural, one {Applies # suggestion} other {Applies # suggestions}}"
+      "appliedSuggestions": "{count, plural, one {Applies # suggestion} other {Applies # suggestions}}",
+      "inFile": "In <code>{path}</code>"
     },
     "comment": {
       "label": "Add a comment",
@@ -129,7 +130,9 @@
         "file_name": "File name"
       },
       "examples": "Output examples",
-      "lineHelpSuggest": "Select a line number to comment on that line or suggest a change to it."
+      "lineHelpSuggest": "Select a line number to comment on that line or suggest a change to it.",
+      "filesLabel": "Files of this revision",
+      "mainFile": "{fileName} (main file)"
     },
     "changes": {
       "against": {
@@ -147,15 +150,20 @@
       "removed": "Removed line",
       "added": "Added line",
       "summary": "{added, plural, one {# line added} other {# lines added}}, {removed, plural, one {# removed} other {# removed}}",
-      "lineHelp": "Select a line number to comment on that line: the old number on a removed line, the new number on any other. On a new number you can also suggest a change."
+      "lineHelp": "Select a line number to comment on that line: the old number on a removed line, the new number on any other. On a new number you can also suggest a change.",
+      "fileStatus": {
+        "added": "Added",
+        "removed": "Removed"
+      },
+      "unchangedFiles": "{count, plural, one {# other file is unchanged} other {# other files are unchanged}}: {files}"
     },
     "revise": {
       "intoActive": "Your new version joins review #{number} and goes back to the reviewers.",
       "newReview": "This opens review #{number}. The live version stays as it is until an admin approves the change.",
       "closed": "This post is closed, so it takes no new versions.",
       "onlyLatest": "New versions go to the latest review.",
-      "fileLabel": "New Markdown file (optional)",
-      "fileHint": "Leave it empty to keep {fileName}. Up to 200 KB.",
+      "fileLabel": "New Markdown files (optional)",
+      "fileHint": "Leave it empty to keep {count, plural, =0 {{fileName}} one {{fileName} and its other file} other {{fileName} and its # other files}}. Picking files or a folder replaces them all; each file up to 200 KB.",
       "noteSection": "For the reviewers",
       "noteLabel": "What changed (optional)",
       "noteHint": "Added to the conversation with your revision.",

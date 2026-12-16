@@ -58,6 +58,9 @@ export function PromptListing({
   const has_file = !empty_fields?.has("file");
   // Sentences that name the file still read well before the author picks one.
   const file_name_in_text = prompt.fileName || t("unnamedFile");
+  // A folder of files (src/lib/listingFiles.ts): the download is a .zip of it.
+  const extra_files = prompt.extraFiles ?? [];
+  const download_name = extra_files.length > 0 ? `${prompt.slug}.zip` : file_name_in_text;
 
   return (
     <article id="prompt-content" className={styles.layout} aria-labelledby="prompt-title">
@@ -152,11 +155,15 @@ export function PromptListing({
               href={downloadHref(prompt)}
               download
               is_inert={is_preview}
-              aria-label={tPrompts("downloadFile", { fileName: file_name_in_text })}
+              aria-label={tPrompts("downloadFile", { fileName: download_name })}
             >
-              {tPrompts("downloadFile", { fileName: file_name_in_text })}
+              {tPrompts("downloadFile", { fileName: download_name })}
             </PrimaryButton>
-            <p className={styles.note}>{t("purchase.freeNote")}</p>
+            <p className={styles.note}>
+              {extra_files.length > 0
+                ? t("purchase.freeFolderNote", { count: extra_files.length })
+                : t("purchase.freeNote")}
+            </p>
             {/* The CLI installs skills and agents; a prompt is copied or downloaded. */}
             {prompt.kind !== "prompt" && (
               <p className={styles.note}>
@@ -218,6 +225,36 @@ export function PromptListing({
               )}
             </code>
           </pre>
+        )}
+        {extra_files.length > 0 && (
+          <div className={styles.extraFiles}>
+            <h3 className={styles.extraFilesTitle}>{t("preview.extraFilesTitle", { count: extra_files.length })}</h3>
+            <p className={styles.note}>{t("preview.extraFilesNote", { fileName: file_name_in_text })}</p>
+            <ul className={styles.extraFileList}>
+              {extra_files.map((file) => (
+                <li key={file.path}>
+                  {file.content !== null ? (
+                    // Closed by default, so a long folder doesn't push the rest of the page down.
+                    <details className={styles.extraFile}>
+                      <summary className={styles.extraFileSummary}>
+                        <code>{file.path}</code>
+                        <span className={styles.extraFileMeta}>
+                          {t("preview.lines", { count: file.lineCount })}
+                          {file.translated && ` · ${t("preview.translatedFile")}`}
+                        </span>
+                      </summary>
+                      <MarkdownFile markdown={file.content} label={t("preview.fullLabel", { fileName: file.path })} />
+                    </details>
+                  ) : (
+                    <p className={styles.extraFileSummary}>
+                      <code>{file.path}</code>
+                      <span className={styles.extraFileMeta}>{t("preview.lines", { count: file.lineCount })}</span>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
 

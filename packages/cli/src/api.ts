@@ -106,6 +106,13 @@ export class ApiClient {
     const response = await this.request(`/prompts/${encodeURIComponent(slug)}/file`, slug);
     return response.text();
   }
+
+  /** One extra file of a free prompt, by its path in the listing's folder (already checked by the caller). */
+  async get_prompt_extra_file(slug: string, file_path: string): Promise<string> {
+    const encoded = file_path.split("/").map(encodeURIComponent).join("/");
+    const response = await this.request(`/prompts/${encodeURIComponent(slug)}/files/${encoded}`, slug);
+    return response.text();
+  }
 }
 
 async function read_error_message(response: Response): Promise<string> {

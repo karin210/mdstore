@@ -12,7 +12,12 @@ const review: Review = {
   closed_at: null,
 };
 
-function make_revision(id: string, number: number, content: string): Revision {
+function make_revision(
+  id: string,
+  number: number,
+  content: string,
+  extra_files: { path: string; content: string }[] = [],
+): Revision {
   return {
     id,
     review_id: "review-1",
@@ -36,6 +41,8 @@ function make_revision(id: string, number: number, content: string): Revision {
     preview_line_count: 5,
     version: null,
     file_translations: {},
+    extra_files,
+    extra_file_translations: {},
   };
 }
 
@@ -48,6 +55,7 @@ function make_suggestion(overrides: Partial<ReviewComment>): ReviewComment {
     revision_id: "rev-1",
     line_number: 2,
     line_side: "new",
+    file_path: null,
     decision: null,
     created_at: "2026-11-26T11:30:00Z",
     suggestion: ["two"],
@@ -124,6 +132,20 @@ describe("get_suggestion_view", () => {
       target: null,
       applied_revision_number: 2,
     });
+  });
+
+  it("reads its lines from its own file, and is outdated once that file is gone", () => {
+    const forms = { path: "references/forms.md", content: "f1\nf2\nf3\n" };
+    const with_file = make_revision("rev-1", 1, "one\ntwo\n", [forms]);
+    const suggestion = make_suggestion({ file_path: "references/forms.md", line_number: 2, suggestion: ["F2"] });
+
+    const view = get_suggestion_view(suggestion, review, [with_file]);
+    expect(view?.original).toEqual(["f2"]);
+    expect(view?.file_path).toBe("references/forms.md");
+    expect(view?.status).toBe("pending");
+
+    const without_file = make_revision("rev-2", 2, "one\ntwo\n");
+    expect(get_suggestion_view(suggestion, review, [with_file, without_file])?.status).toBe("outdated");
   });
 
   it("is null for a plain comment", () => {

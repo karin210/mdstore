@@ -22,7 +22,8 @@
       "contextNote": "Lo que ocupa el archivo en la ventana de contexto de tu agente. Carga solo los archivos que tu tarea necesita.",
       "freeNote": "Gratis: descarga el .md completo y agrégalo a tu repositorio.",
       "cliNote": "Instálalo con la CLI: `{command}`",
-      "paidNote": "El pago estará disponible pronto. Al comprarlo, recibes el archivo completo como descarga .md, con las versiones futuras incluidas."
+      "paidNote": "El pago estará disponible pronto. Al comprarlo, recibes el archivo completo como descarga .md, con las versiones futuras incluidas.",
+      "freeFolderNote": "Gratis: descarga la carpeta como .zip, con el archivo principal y {count, plural, one {# archivo más} other {# archivos más}}, y descomprímela en tu repositorio."
     },
     "examples": {
       "title": "Ejemplos de resultados",
@@ -70,7 +71,11 @@
       "paidNote": "Las primeras líneas de {fileName}, tal como las leerá tu agente.",
       "translatedNote": "Traducido del original por los revisores de mdstore. Las pruebas del equipo se hicieron con el original, que es el que sirven la CLI y la API.",
       "moreLines": "{count, plural, one {# línea más} other {# líneas más}}",
-      "fullLabel": "{fileName} completo"
+      "fullLabel": "{fileName} completo",
+      "extraFilesTitle": "{count, plural, one {# archivo más} other {# archivos más}} en la carpeta",
+      "extraFilesNote": "Están junto a {fileName}, en estas rutas. Tu agente los lee cuando el archivo principal los menciona.",
+      "lines": "{count, plural, one {# línea} other {# líneas}}",
+      "translatedFile": "traducido por los revisores"
     },
     "usage": "Uso sugerido",
     "unnamedFile": "tu archivo",

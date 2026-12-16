@@ -11,6 +11,13 @@ import { read_version } from "./version.js";
  */
 export const lockfile_name = "mdstore.lock.json";
 
+/** A file the CLI wrote besides the main one: where, and its SHA-256 as written. */
+export interface LockedFile {
+  /** Project-relative path, with `/` separators. */
+  path: string;
+  sha256: string;
+}
+
 export interface LockEntry {
   /** The installed version, e.g. "3.1"; lockfiles written before versions were text hold a whole number. */
   version: string;
@@ -20,6 +27,8 @@ export interface LockEntry {
   path: string;
   kind: Kind;
   tool: Tool;
+  /** The listing's other files, written beside the main one; absent for a single file. */
+  extra_files?: LockedFile[];
 }
 
 export interface Lockfile {
@@ -63,6 +72,15 @@ function parse_entry(slug: string, value: unknown): LockEntry {
     kind: entry.kind as Kind,
     tool: entry.tool as Tool,
   };
+  if (entry.extra_files !== undefined) {
+    if (!Array.isArray(entry.extra_files)) fail("has an invalid list of extra files");
+    parsed.extra_files = (entry.extra_files as unknown[]).map((item) => {
+      const file = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
+      if (!is_safe_relative(file.path)) fail("has an extra file outside the project");
+      if (!is_sha256(file.sha256)) fail("has an extra file with an invalid sha256");
+      return { path: file.path as string, sha256: file.sha256 as string };
+    });
+  }
   return parsed;
 }
 
@@ -95,6 +113,14 @@ export function serialize_lockfile(lock: Lockfile): string {
   for (const slug of Object.keys(lock.prompts).sort()) {
     const entry = lock.prompts[slug] as LockEntry;
     const sorted: LockEntry = {
+      // Only folders have it, so a single file's entry stays as it always was.
+      ...(entry.extra_files && entry.extra_files.length > 0
+        ? {
+            extra_files: [...entry.extra_files]
+              .sort((first, second) => (first.path < second.path ? -1 : first.path > second.path ? 1 : 0))
+              .map((file) => ({ path: file.path, sha256: file.sha256 })),
+          }
+        : {}),
       kind: entry.kind,
       path: entry.path,
       sha256: entry.sha256,

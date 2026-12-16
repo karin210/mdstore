@@ -1,3 +1,4 @@
+import { get_listing_file, read_extra_files } from "@/lib/listingFiles";
 import { get_review_revisions } from "@/lib/review/reviewView";
 import type { Review, ReviewComment, Revision } from "@/lib/review/types";
 import { splitFileLines } from "@/lib/splitFileLines";
@@ -18,6 +19,8 @@ export type SuggestionStatus = "pending" | "outdated" | "accepted" | "rejected";
 
 export interface SuggestionView {
   status: SuggestionStatus;
+  /** The file it changes: an extra file's path, or null for the main file. */
+  file_path: string | null;
   /** The lines it replaces, from the revision it was made on. */
   original: string[];
   /** The replacement it proposes; empty deletes the lines. */
@@ -59,7 +62,16 @@ export function is_suggestion(comment: ReviewComment): boolean {
   return comment.suggestion !== null && comment.revision_id !== null && comment.line_number !== null;
 }
 
-/** A suggestion's lines and status against the review's latest revision; null for other comments. */
+/** One file of a revision, by path (null for the main file), as lines; null when the revision has no such file. */
+export function revision_file_lines(revision: Revision, path: string | null): string[] | null {
+  const text = get_listing_file(revision.content, read_extra_files(revision.extra_files), path);
+  return text === null ? null : splitFileLines(text);
+}
+
+/**
+ * A suggestion's lines and status against the review's latest revision; null for other comments. Its lines are
+ * looked for in the same file of the latest revision: a suggestion on a file that is gone is outdated.
+ */
 export function get_suggestion_view(
   comment: ReviewComment,
   review: Review,
@@ -71,20 +83,22 @@ export function get_suggestion_view(
 
   const first_line = comment.line_number;
   const last_line = comment.line_end ?? first_line;
-  const original = splitFileLines(revision.content).slice(first_line - 1, last_line);
+  const original = (revision_file_lines(revision, comment.file_path) ?? []).slice(first_line - 1, last_line);
   const review_revisions = get_review_revisions(review, revisions);
   const latest = review_revisions[review_revisions.length - 1];
 
   let status: SuggestionStatus = comment.suggestion_state ?? "pending";
   let target: SuggestionView["target"] = null;
   if (status === "pending") {
-    const start = latest ? locate_suggestion(original, first_line, splitFileLines(latest.content)) : null;
+    const latest_lines = latest ? revision_file_lines(latest, comment.file_path) : null;
+    const start = latest_lines ? locate_suggestion(original, first_line, latest_lines) : null;
     if (start === null) status = "outdated";
     else target = { start, end: start + original.length - 1 };
   }
 
   return {
     status,
+    file_path: comment.file_path,
     original,
     proposed: comment.suggestion,
     applied: comment.applied_suggestion,

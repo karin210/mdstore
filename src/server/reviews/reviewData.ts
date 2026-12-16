@@ -40,10 +40,10 @@ export interface ReviewPageData {
 }
 
 const REVISION_COLUMNS =
-  "id, review_id, number, created_by, created_at, kind, file_name, title, tagline, summary, category, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, version, file_translations";
+  "id, review_id, number, created_by, created_at, kind, file_name, title, tagline, summary, category, meant_for, highlights, usage_steps, works_with, tested_models, recommended_models, output_examples, content, preview_line_count, version, file_translations, extra_files, extra_file_translations";
 
 const COMMENT_COLUMNS =
-  "id, review_id, author_id, body, revision_id, line_number, line_side, decision, created_at, suggestion, line_end, suggestion_state, applied_suggestion, applied_revision_id, resolved_by, resolved_at";
+  "id, review_id, author_id, body, revision_id, line_number, line_side, file_path, decision, created_at, suggestion, line_end, suggestion_state, applied_suggestion, applied_revision_id, resolved_by, resolved_at";
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`Couldn't load the review's ${what}: ${error.message}`);

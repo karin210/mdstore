@@ -23,7 +23,7 @@ interface CommentFormProps {
    * Set for a comment on one line: of the revision's own file ("new"), or of the file it replaces ("old").
    * `file_lines` (the revision's own file) also offers suggesting a change, starting at that line.
    */
-  line?: { revision_id: string; line_number: number; side: LineSide; file_lines?: string[] };
+  line?: { revision_id: string; line_number: number; side: LineSide; file_path: string | null; file_lines?: string[] };
   /** Called after a line comment is sent or cancelled (closes the inline form). */
   onDone?: () => void;
 }
@@ -121,6 +121,7 @@ export function CommentForm({ review_id, line, onDone }: CommentFormProps): Reac
           line_side: line?.side,
           suggestion: suggesting ? lines_from_text(suggestion_text) : undefined,
           line_end: suggesting && line_end > first_line ? line_end : undefined,
+          file_path: line?.file_path ?? undefined,
         }),
       ),
     );

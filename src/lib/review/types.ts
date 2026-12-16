@@ -53,6 +53,10 @@ export interface Revision {
   version: string | null;
   /** The file in other languages, added by an admin ({ "<locale>": "<file>" }); read with read_file_translations. */
   file_translations: unknown;
+  /** The files beside the main one ('[]' for a single file); read with read_extra_files (src/lib/listingFiles.ts). */
+  extra_files: unknown;
+  /** Their translations by an admin; read with read_extra_file_translations. */
+  extra_file_translations: unknown;
 }
 
 export interface Review {
@@ -82,6 +86,8 @@ export interface ReviewComment {
   line_number: number | null;
   /** "new" for comments on the whole review too (the database default). */
   line_side: LineSide;
+  /** The file a line comment is on: an extra file's path, or null for the main file (and for review comments). */
+  file_path: string | null;
   decision: ReviewDecision | null;
   created_at: string;
   /**

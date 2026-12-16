@@ -1,4 +1,5 @@
 import type { PromptListing } from "@/data/prompts";
+import type { ListingExtraFile } from "@/lib/listingFiles";
 import type { Locale } from "@/i18n/routing";
 import type { PromptRating } from "@/lib/rating";
 import type { TestSummary } from "@/lib/testRuns/testRuns";
@@ -47,6 +48,11 @@ export interface PromptView extends Omit<PromptListing, "slug"> {
    * the file into the reader's language rather than the original. Never set on catalogue listings.
    */
   file_translated?: boolean;
+  /**
+   * The files beside the main one, when the listing is a folder (src/lib/listingFiles.ts); empty or unset for a single
+   * file. Paid listings carry their paths and lengths only (content null).
+   */
+  extraFiles?: ListingExtraFile[];
 }
 
 /**

@@ -182,3 +182,64 @@
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
+
+/* The picked files: one row each, the main file chosen with a radio among those at the top of the folder. */
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-sm);
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.fileItem {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.fileItem input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.fileSpacer {
+  width: 1.25rem;
+}
+
+.filePath {
+  overflow-wrap: anywhere;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+}
+
+.fileSize {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.clearFiles {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}

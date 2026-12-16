@@ -4,9 +4,8 @@ import { review_href } from "@/components/review/reviewHref/reviewHref";
 import { SuggestionCard } from "@/components/review/SuggestionCard/SuggestionCard";
 import { Link } from "@/i18n/navigation";
 import { build_timeline, get_base_revision } from "@/lib/review/reviewView";
-import { get_suggestion_view } from "@/lib/review/suggestions";
+import { get_suggestion_view, revision_file_lines } from "@/lib/review/suggestions";
 import type { Review, ReviewComment, Revision } from "@/lib/review/types";
-import { splitFileLines } from "@/lib/splitFileLines";
 import review_styles from "@/styles/review.module.css";
 import styles from "./ReviewTimeline.module.css";
 
@@ -77,7 +76,9 @@ export async function ReviewTimeline({
             : line_revision
           : null;
         const line_text =
-          quoted_file && comment.line_number ? splitFileLines(quoted_file.content)[comment.line_number - 1] : null;
+          quoted_file && comment.line_number
+            ? (revision_file_lines(quoted_file, comment.file_path)?.[comment.line_number - 1] ?? null)
+            : null;
         const heading = comment.decision
           ? t(`decision.${comment.decision}`, { username })
           : suggestion && line_revision
@@ -107,6 +108,14 @@ export async function ReviewTimeline({
               <strong>{heading}</strong>
               <time dateTime={comment.created_at}>{format_date(comment.created_at)}</time>
             </p>
+            {comment.file_path && (
+              <p className={review_styles.muted}>
+                {t.rich("inFile", {
+                  path: comment.file_path,
+                  code: (chunks) => <code className={review_styles.fileName}>{chunks}</code>,
+                })}
+              </p>
+            )}
             {!suggestion && line_text !== null && line_text !== undefined && line_revision && (
               <Link
                 className={styles.quotedLine}
@@ -115,6 +124,7 @@ export async function ReviewTimeline({
                   review: review_number,
                   tab: is_old_side ? "changes" : "file",
                   revision: line_revision.number,
+                  file: is_old_side ? undefined : comment.file_path,
                 })}
               >
                 <span className={styles.lineNumber}>{comment.line_number}</span>
@@ -133,7 +143,12 @@ export async function ReviewTimeline({
                 />
                 <p className={styles.eventLinks}>
                   <Link
-                    href={review_href(slug, { review: review_number, tab: "file", revision: line_revision.number })}
+                    href={review_href(slug, {
+                      review: review_number,
+                      tab: "file",
+                      revision: line_revision.number,
+                      file: comment.file_path,
+                    })}
                   >
                     {t("viewRevision")}
                   </Link>

@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { revalidateTag, updateTag } from "next/cache";
 import { after } from "next/server";
 import { routing } from "@/i18n/routing";
+import { read_extra_files, type ExtraFile } from "@/lib/listingFiles";
 import type { LineSide } from "@/lib/review/types";
 import { checkFileContent, MAX_FILE_BYTES, prompt_revision_schema } from "@/lib/validation/promptPost";
 import { logServerError } from "@/server/logServerError";
@@ -13,6 +14,7 @@ import {
   getFileName,
   readMarkdown,
   readSubmission,
+  read_submitted_extra_files,
   toFieldErrors,
   type FieldErrors,
 } from "@/server/prompts/submission";
@@ -77,8 +79,9 @@ function refresh_public_post(slug: string): void {
 }
 
 /**
- * An author pushes a new version of their post. Leaving the file out keeps the latest revision's
- * file. It joins the review in progress, or opens a new one for an approved post.
+ * An author pushes a new version of their post. Leaving the files out keeps the latest revision's
+ * files (the main file and its extra files); picking files replaces them all. It joins the review in
+ * progress, or opens a new one for an approved post.
  */
 export async function push_revision(post_id: string, formData: FormData): Promise<PushRevisionResult> {
   const parsed = prompt_revision_schema.safeParse(readSubmission(formData, true));
@@ -98,7 +101,7 @@ export async function push_revision(post_id: string, formData: FormData): Promis
     .from("prompt_revisions")
     // Named foreign key: posted_prompts.live_revision_id links the two tables the other way too.
     .select(
-      "file_name, content, preview_line_count, output_examples, works_with, tested_models, recommended_models, posted_prompts!prompt_revisions_post_id_fkey(slug)",
+      "file_name, content, extra_files, preview_line_count, output_examples, works_with, tested_models, recommended_models, posted_prompts!prompt_revisions_post_id_fkey(slug)",
     )
     .eq("post_id", post_id)
     .order("number", { ascending: false })
@@ -106,6 +109,7 @@ export async function push_revision(post_id: string, formData: FormData): Promis
     .maybeSingle<{
       file_name: string;
       content: string;
+      extra_files: unknown;
       preview_line_count: number;
       output_examples: unknown;
       works_with: string[];
@@ -128,6 +132,7 @@ export async function push_revision(post_id: string, formData: FormData): Promis
 
   let content = latest.content;
   let file_name = latest.file_name;
+  let extra_files: ExtraFile[] = read_extra_files(latest.extra_files);
   if (input.file) {
     const new_content = await readMarkdown(input.file);
     const content_issue = new_content === null ? { key: "fileType" as const } : checkFileContent(new_content);
@@ -136,6 +141,9 @@ export async function push_revision(post_id: string, formData: FormData): Promis
     }
     content = new_content;
     file_name = getFileName(input.file, slug);
+    const extras = await read_submitted_extra_files(input.extraFiles, input.kind, file_name, content);
+    if ("issue" in extras) return { status: "invalid", field_errors: { file: extras.issue }, note_too_long: false };
+    extra_files = extras.files;
   }
 
   const result = await call_function<number>("reviews.pushRevision", "push_revision", {
@@ -156,6 +164,7 @@ export async function push_revision(post_id: string, formData: FormData): Promis
     p_tested_models: latest.tested_models,
     p_recommended_models: latest.recommended_models,
     p_output_examples: input.outputExamples,
+    p_extra_files: extra_files,
   });
   return result.status === "ok" ? { status: "ok", number: result.value } : result;
 }
@@ -172,6 +181,8 @@ export interface CommentInput {
   suggestion?: string[];
   /** The last line a suggestion replaces, when it spans several. */
   line_end?: number;
+  /** The file the line is in: an extra file's path; left out for the main file. */
+  file_path?: string;
 }
 
 export async function add_review_comment(input: CommentInput): Promise<ReviewActionResult> {
@@ -183,6 +194,7 @@ export async function add_review_comment(input: CommentInput): Promise<ReviewAct
     p_line_side: input.line_side ?? "new",
     p_suggestion: input.suggestion ?? null,
     p_line_end: input.line_end ?? null,
+    p_file_path: input.file_path ?? null,
   });
   return result.status === "ok" ? { status: "ok" } : result;
 }
@@ -315,15 +327,16 @@ export async function accept_post_invite(token: string): Promise<ReviewActionRes
 }
 
 /**
- * An admin adds or replaces a revision's translation of its file into a site language, or removes it (blank
- * content). When the revision is live the listing page changes at once, so its cached pages refresh
- * (docs/translations.md, "The file").
+ * An admin adds or replaces a revision's translation of one of its files into a site language, or removes it
+ * (blank content): the main file, or the extra file at `path`. When the revision is live the listing page changes
+ * at once, so its cached pages refresh (docs/translations.md, "The file").
  */
 export async function save_file_translation(
   revision_id: string,
   locale: string,
   content: string,
   slug: string,
+  path: string | null = null,
 ): Promise<ReviewActionResult> {
   if (!hasLocale(routing.locales, locale) || content.length > MAX_FILE_BYTES) {
     return { status: "error", error_key: "invalid" };
@@ -332,6 +345,7 @@ export async function save_file_translation(
     p_revision_id: revision_id,
     p_locale: locale,
     p_content: content.trim() === "" ? null : content,
+    p_path: path,
   });
   if (result.status !== "ok") return result;
   if (result.value) refresh_public_post(slug);

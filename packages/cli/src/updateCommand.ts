@@ -1,7 +1,7 @@
 import { ApiError } from "./api.js";
 import { UserError, type CommandContext } from "./context.js";
 import { hash_file, IntegrityError } from "./hash.js";
-import { install_prompt, InstallCancelledError } from "./install.js";
+import { download_extra_files, install_prompt, InstallCancelledError, report_stale_files } from "./install.js";
 import { lockfile_name, read_lockfile, write_lockfile, type Lockfile } from "./lockfile.js";
 import { resolve_inside_root } from "./paths.js";
 import { compare_versions } from "./version.js";
@@ -37,12 +37,15 @@ async function update_one(
     return "skipped";
   }
 
-  const local_hash = await hash_file(resolve_inside_root(root, entry.path));
-  if (local_hash !== null && local_hash !== entry.sha256 && !assume_yes) {
-    warn(
-      `${slug}: ${entry.path} was edited since it was installed; skipped. Run "mdstore update ${slug} --yes" to replace your changes.`,
-    );
-    return "skipped";
+  // Every file the CLI wrote (the main file and any beside it) must be unedited, or the update waits for --yes.
+  for (const locked of [{ path: entry.path, sha256: entry.sha256 }, ...(entry.extra_files ?? [])]) {
+    const local_hash = await hash_file(resolve_inside_root(root, locked.path));
+    if (local_hash !== null && local_hash !== locked.sha256 && !assume_yes) {
+      warn(
+        `${slug}: ${locked.path} was edited since it was installed; skipped. Run "mdstore update ${slug} --yes" to replace your changes.`,
+      );
+      return "skipped";
+    }
   }
   if (details.kind !== entry.kind) {
     warn(
@@ -51,11 +54,22 @@ async function update_one(
   }
 
   const content = await client.get_prompt_file(slug);
+  const extra_files = await download_extra_files(context, slug, details);
   const plan = { file: entry.path };
-  const result = await install_prompt({ root, details, content, tool: entry.tool, plan, assume_yes, previous: entry });
+  const result = await install_prompt({
+    root,
+    details,
+    content,
+    extra_files,
+    tool: entry.tool,
+    plan,
+    assume_yes,
+    previous: entry,
+  });
   lock.prompts[slug] = { ...result.entry, kind: entry.kind };
   await write_lockfile(root, lock);
   log(`${slug}: updated v${entry.version} → v${details.version} (${entry.path}).`);
+  report_stale_files(context, slug, result);
   return "updated";
 }
 

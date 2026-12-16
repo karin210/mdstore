@@ -26,6 +26,8 @@ function make_revision(overrides: Partial<Revision>): Revision {
     preview_line_count: 5,
     version: null,
     file_translations: {},
+    extra_files: [],
+    extra_file_translations: {},
     ...overrides,
   };
 }
@@ -83,6 +85,7 @@ const NO_SUGGESTION = {
   applied_revision_id: null,
   resolved_by: null,
   resolved_at: null,
+  file_path: null,
 } as const;
 
 describe("build_timeline", () => {

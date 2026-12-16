@@ -1,12 +1,12 @@
 import { BaseForm } from "@/lib/forms/BaseForm";
 import {
   checkCategory,
-  checkFile,
   checkKind,
   checkList,
   checkText,
   check_coauthors,
   check_output_examples,
+  check_picked_files,
   PROMPT_POST_FIELDS,
   type PromptKind,
   type PromptPostField,
@@ -24,6 +24,15 @@ export interface OutputExampleItem {
   file: File | null;
 }
 
+/**
+ * The listing's files as picked: every Markdown file with its path in the folder (just its name when files are
+ * picked one by one) and which of them is the main file. See check_picked_files.
+ */
+export interface PostFiles {
+  items: { path: string; file: File }[];
+  entry_path: string | null;
+}
+
 export interface PromptPostValues {
   kind: PromptKind;
   title: string;
@@ -33,7 +42,8 @@ export interface PromptPostValues {
   meantFor: string;
   highlights: string;
   usageSteps: string;
-  file: File | null;
+  /** The main file and its extra files; null until something is picked. */
+  file: PostFiles | null;
   outputExamples: OutputExampleItem[];
   /** Usernames (without @) to add as co-authors of a new post; a revision leaves it empty. */
   coauthors: string[];
@@ -55,9 +65,9 @@ const EMPTY_POST: PromptPostValues = {
 
 /**
  * The upload form's fields and rules; the server actions re-check everything.
- * - New post: starts empty and needs the file.
- * - New revision of a post: starts from the latest revision's values; the file is optional
- *   (left out, the previous file is kept).
+ * - New post: starts empty and needs a file (or a folder of them).
+ * - New revision of a post: starts from the latest revision's values; the files are optional
+ *   (left out, the previous ones are kept; picked, they replace them all).
  */
 export class PromptPostForm extends BaseForm<PromptPostField, PromptPostValues, ValidationIssue> {
   private readonly is_revision: boolean;
@@ -84,7 +94,14 @@ export class PromptPostForm extends BaseForm<PromptPostField, PromptPostValues, 
       case "category":
         return checkCategory(values.category);
       case "file":
-        return checkFile(values.file, this.is_revision);
+        return check_picked_files(
+          values.file && {
+            entry_path: values.file.entry_path,
+            files: values.file.items.map((item) => ({ path: item.path, name: item.file.name, size: item.file.size })),
+          },
+          values.kind,
+          this.is_revision,
+        );
       case "outputExamples":
         return check_output_examples(values.outputExamples);
       case "coauthors":
@@ -93,7 +110,8 @@ export class PromptPostForm extends BaseForm<PromptPostField, PromptPostValues, 
   }
 
   /**
-   * The values as the multipart body the server actions read (the file travels as a File). The output
+   * The values as the multipart body the server actions read: the main file as `file`, and each extra file as an
+   * `extraFile` with its path in `extraFilePath`, in the same order (files travel as Files). The output
    * examples travel as storage paths, so every picked image must be uploaded first (those without a path are left out).
    */
   toFormData(): FormData {
@@ -112,7 +130,15 @@ export class PromptPostForm extends BaseForm<PromptPostField, PromptPostValues, 
       formData.append("outputExample", example.path);
       formData.append("outputExampleCaption", example.caption);
     });
-    if (values.file) formData.set("file", values.file);
+    const entry = values.file?.items.find((item) => item.path === values.file?.entry_path);
+    if (values.file && entry) {
+      formData.set("file", entry.file);
+      values.file.items.forEach((item) => {
+        if (item === entry) return;
+        formData.append("extraFile", item.file);
+        formData.append("extraFilePath", item.path);
+      });
+    }
     if (!this.is_revision) values.coauthors.forEach((username) => formData.append("coauthor", username));
     return formData;
   }

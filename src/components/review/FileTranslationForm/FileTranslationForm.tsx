@@ -17,18 +17,22 @@ interface FileTranslationFormProps {
   revision_id: string;
   slug: string;
   file_name: string;
-  /** This revision's saved translations of its file. */
+  /** The extra file it translates (src/lib/listingFiles.ts); null for the main file. */
+  path: string | null;
+  /** This revision's saved translations of that file. */
   translations: FileTranslations;
 }
 
 /**
- * An admin adds, replaces or removes the translation of a revision's file into a site language (pasted or loaded
- * from a .md file). The listing page shows it to readers in that language once the revision is live.
+ * An admin adds, replaces or removes the translation of one of a revision's files (the main file or an extra file)
+ * into a site language, pasted or loaded from a .md file. The listing page shows it to readers in that language
+ * once the revision is live.
  */
 export function FileTranslationForm({
   revision_id,
   slug,
   file_name,
+  path,
   translations,
 }: FileTranslationFormProps): ReactElement {
   const t = useTranslations("review");
@@ -73,7 +77,7 @@ export function FileTranslationForm({
     set_error_message("");
     set_result_message("");
     start_sending(async () => {
-      const result: ReviewActionResult = await save_file_translation(revision_id, locale, content, slug);
+      const result: ReviewActionResult = await save_file_translation(revision_id, locale, content, slug, path);
       if (result.status === "ok") {
         set_result_message(done_message);
         router.refresh();

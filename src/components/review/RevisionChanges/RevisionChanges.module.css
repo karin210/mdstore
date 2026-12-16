@@ -54,3 +54,21 @@
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
 }
+
+/* "Added" or "Removed" beside a file's name, when the revision brought it in or dropped it. */
+.fileStatus {
+  margin-inline-start: var(--space-xs);
+  padding: 0.1em 0.6em;
+  border: 0.0625rem solid var(--color-brand-green-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-brand-green-strong);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.fileStatus[data-status="removed"] {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}

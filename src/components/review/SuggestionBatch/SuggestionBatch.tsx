@@ -17,6 +17,8 @@ export interface BatchSuggestion {
   id: string;
   username: string;
   revision_number: number;
+  /** The file it changes: an extra file's path, or null for the main file. */
+  file_path: string | null;
   first_line: number;
   last_line: number;
   original: string[];
@@ -26,6 +28,12 @@ export interface BatchSuggestion {
 }
 
 const NOTE_MAX_LENGTH = 5000;
+
+/** Whether two chosen suggestions change the same lines of the same file (suggestions in different files never do). */
+function has_overlap(picked: BatchSuggestion[]): boolean {
+  const by_file = Map.groupBy(picked, (suggestion) => suggestion.file_path ?? "");
+  return [...by_file.values()].some((group) => ranges_overlap(group.map((suggestion) => suggestion.target)));
+}
 
 /**
  * For the post's authors: every suggestion they can still accept, to apply several at once as one new
@@ -64,7 +72,7 @@ export function SuggestionBatch({
     const issue =
       picked.length === 0
         ? t("none")
-        : ranges_overlap(picked.map((suggestion) => suggestion.target))
+        : has_overlap(picked)
           ? t("overlap")
           : note.trim().length > NOTE_MAX_LENGTH
             ? t_review("comment.tooLong", { max: NOTE_MAX_LENGTH })
@@ -108,6 +116,7 @@ export function SuggestionBatch({
                   checked={chosen.has(suggestion.id)}
                   onChange={(event) => toggle(suggestion.id, event.target.checked)}
                 />
+                {suggestion.file_path && <code className={review_styles.fileName}>{suggestion.file_path}</code>}{" "}
                 {t("item", {
                   count: suggestion.last_line - suggestion.first_line + 1,
                   first: suggestion.first_line,

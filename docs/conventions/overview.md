@@ -12,3 +12,4 @@ Team-wide engineering conventions and their sources of truth:
 - [Component & Code Structure](component-structure.md)
 - [Dev Tooling & CI](tooling-and-ci.md)
 - [Prompt Content Quality Rules](content-quality-rules.md)
+- [Prompt and Skill File Structure](prompt-and-skill-structure.md)

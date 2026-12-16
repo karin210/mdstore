@@ -51,7 +51,7 @@
       },
       "sections": {
         "basics": "The basics",
-        "file": "The file",
+        "file": "The files",
         "coauthors": "Co-authors",
         "publishing": "How to publish"
       },
@@ -111,8 +111,14 @@
           "remove": "Remove item {number}"
         },
         "file": {
-          "label": "Markdown file",
-          "hint": "Your .md file, up to 200 KB."
+          "label": "Markdown files",
+          "hint": "One .md file, or several picked together. Each up to 200 KB.",
+          "folderLabel": "Or a whole folder",
+          "folderHint": "A skill's folder, for example. Every .md file in it is kept with its path (up to 20 besides the main file, 1 MB in all); other files are left out.",
+          "mainLegend": "Main file",
+          "mainHint": "The file agents load first: a skill's SKILL.md, the prompt itself, or the agent's definition. It must be at the top of the folder; the others go with it.",
+          "skipped": "{count, plural, one {# file was left out} other {# files were left out}} (not Markdown, or hidden): {paths}",
+          "clear": "Remove the files"
         },
         "outputExamples": {
           "label": "Screenshots of the output",
@@ -195,7 +201,11 @@
       "imageType": "Use PNG, JPEG or WebP images of up to 2 MB, in your own account.",
       "imageTooLarge": "Each image can be up to 2 MB.",
       "coauthorInvalid": "Pick co-authors from the search results, each once.",
-      "imagesRequired": "Add at least one screenshot of what the prompt produced."
+      "imagesRequired": "Add at least one screenshot of what the prompt produced.",
+      "filesTooMany": "Up to {max} files besides the main file.",
+      "filePath": "A file's path isn't allowed. Use letters, digits, dots, dashes and underscores, at most four folders deep, each path once, and don't give another file the main file's name.",
+      "filesTooLarge": "All the files together can be up to {max} MB.",
+      "entryRequired": "Choose the main file: one at the top of the folder."
     },
     "outline": {
       "file": "upload.md",

@@ -12,6 +12,8 @@ import styles from "./DiffTable.module.css";
 interface DiffTableProps {
   review_id: string;
   revision_id: string;
+  /** The file the diff is of: an extra file's path, or null for the main file. */
+  file_path: string | null;
   hunks: DiffHunk[];
   hidden_after: number;
   /** The revision's line comments, on both sides. */
@@ -40,6 +42,7 @@ function anchor_of(line: DiffLine): { side: LineSide; line_number: number } {
 export function DiffTable({
   review_id,
   revision_id,
+  file_path,
   hunks,
   hidden_after,
   comments,
@@ -129,6 +132,7 @@ export function DiffTable({
                             revision_id={revision_id}
                             line_number={anchor.line_number}
                             side={anchor.side}
+                            file_path={file_path}
                             comments={line_comments}
                             is_form_open={is_open}
                             on_close={() => set_open_key(null)}

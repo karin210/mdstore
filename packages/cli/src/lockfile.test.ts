@@ -55,6 +55,48 @@ describe("serialize_lockfile / parse_lockfile", () => {
   });
 });
 
+describe("lockfile extra files", () => {
+  const entry = {
+    version: "1",
+    sha256: "a".repeat(64),
+    path: ".claude/skills/forms/SKILL.md",
+    kind: "skill" as const,
+    tool: "claude" as const,
+  };
+
+  it("round-trips a folder's extra files, sorted by path", () => {
+    const lock = {
+      version: 1 as const,
+      prompts: {
+        forms: {
+          ...entry,
+          extra_files: [
+            { path: ".claude/skills/forms/z.md", sha256: "c".repeat(64) },
+            { path: ".claude/skills/forms/references/a.md", sha256: "b".repeat(64) },
+          ],
+        },
+      },
+    };
+    const parsed = parse_lockfile(serialize_lockfile(lock));
+    expect(parsed.prompts.forms?.extra_files?.map((file) => file.path)).toEqual([
+      ".claude/skills/forms/references/a.md",
+      ".claude/skills/forms/z.md",
+    ]);
+  });
+
+  it("writes a single file's entry exactly as before", () => {
+    expect(serialize_lockfile({ version: 1, prompts: { forms: entry } })).not.toContain("extra_files");
+  });
+
+  it("refuses an extra file outside the project", () => {
+    const text = JSON.stringify({
+      version: 1,
+      prompts: { forms: { ...entry, extra_files: [{ path: "../escape.md", sha256: "b".repeat(64) }] } },
+    });
+    expect(() => parse_lockfile(text)).toThrow(/outside the project/);
+  });
+});
+
 describe("read_lockfile / write_lockfile", () => {
   let root: string;
   beforeEach(() => {

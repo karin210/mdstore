@@ -15,6 +15,7 @@ import { usePostPreviewSender } from "@/components/upload/usePostPreviewSender/u
 import type { TestedModel } from "@/data/aiModels";
 import { promptCategories } from "@/data/prompts";
 import { Link, useRouter as useLocaleRouter } from "@/i18n/navigation";
+import { read_picked_files } from "@/lib/forms/pickedFiles";
 import { PromptPostForm, type OutputExampleItem, type PromptPostValues } from "@/lib/forms/PromptPostForm";
 import { new_output_example_path, OUTPUT_EXAMPLES_BUCKET, output_example_url } from "@/lib/outputExamples";
 import type { PostPreviewSnapshot } from "@/lib/postPreview";
@@ -54,10 +55,12 @@ type PostPromptFormProps =
       post_id: string;
       slug: string;
       initial_values: Omit<PromptPostValues, "file" | "coauthors">;
-      /** The latest revision's file, kept when no new file is chosen. */
+      /** The latest revision's main file, kept with its extra files when no new files are chosen. */
       current_file_name: string;
-      /** Its content, for the live preview while no new file is chosen. */
+      /** Its content, for the live preview while no new files are chosen. */
       current_file_text: string;
+      /** The latest revision's extra files (src/lib/listingFiles.ts), for the hint and the live preview. */
+      current_extra_files: { path: string; text: string }[];
       /** The post's authors as the listing credits them ("@ana, @luis"), for the live preview. */
       byline: string;
       /** What the staff recorded the post as tested with; authors can't change it, the preview shows it. */
@@ -68,6 +71,12 @@ type PostPromptFormProps =
 function getFieldId(field: PromptPostField): string {
   return `post-${field.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
+
+/**
+ * Lets a file input pick a whole folder. `webkitdirectory` is supported by every current browser but isn't in
+ * React's typings, so it is passed as a plain attribute.
+ */
+const FOLDER_INPUT_PROPS: Record<string, string> = { webkitdirectory: "" };
 
 /** Moves focus to a field (the first control of a group) to lead the user to what needs a change. */
 function focusField(field: PromptPostField): void {
@@ -100,6 +109,8 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
   const [submitted_published, set_submitted_published] = useState(false);
   const [publish_now, set_publish_now] = useState(true);
   const [coauthors_not_added, set_coauthors_not_added] = useState<string[]>([]);
+  // Files of a picked folder that were left out (not Markdown, or hidden), to tell the author.
+  const [skipped_files, set_skipped_files] = useState<string[]>([]);
   const [note, set_note] = useState("");
   const [is_note_too_long, set_is_note_too_long] = useState(false);
   const [isSubmitting, startSubmit] = useTransition();
@@ -112,7 +123,11 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
           values: form.getValues(),
           byline: props.byline,
           post_slug: props.slug,
-          current_file: { name: props.current_file_name, text: props.current_file_text },
+          current_file: {
+            name: props.current_file_name,
+            text: props.current_file_text,
+            extra_files: props.current_extra_files,
+          },
           tested_with: props.tested_with,
         }
       : {
@@ -167,6 +182,24 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
   function format_size(bytes: number): string {
     if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  /** A new pick (one or more files, or a folder) replaces the listing's files. */
+  function pick_files(list: FileList | null): void {
+    const { files, skipped } = read_picked_files(Array.from(list ?? []), form.getValue("kind"));
+    set_skipped_files(skipped);
+    updateField("file", files.items.length > 0 ? files : null);
+    leaveField("file");
+  }
+
+  function choose_entry(path: string): void {
+    const picked = form.getValue("file");
+    if (picked) updateField("file", { ...picked, entry_path: path });
+  }
+
+  function clear_files(): void {
+    set_skipped_files([]);
+    updateField("file", null);
   }
 
   function add_example_images(files: FileList | null): void {
@@ -260,6 +293,7 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
       form.reset();
       setServerIssues({});
       setFormKey((key) => key + 1);
+      set_skipped_files([]);
       set_submitted_slug(result.slug);
       set_submitted_published(result.published);
       set_coauthors_not_added(result.coauthors_not_added);
@@ -346,6 +380,7 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
   }
 
   const examples = form.getValue("outputExamples");
+  const picked_files = form.getValue("file");
   // Styled as an outlined button, but a real link, so it also opens with a middle click.
   const preview_link = (
     <Link href="/upload/preview" target="_blank" className={styles.previewLink}>
@@ -520,25 +555,88 @@ export function PostPromptForm(props: PostPromptFormProps): ReactElement {
           label={is_revision ? tReview("revise.fileLabel") : t("fields.file.label")}
           hint={
             props.mode === "revision"
-              ? tReview("revise.fileHint", { fileName: props.current_file_name })
+              ? tReview("revise.fileHint", {
+                  fileName: props.current_file_name,
+                  count: props.current_extra_files.length,
+                })
               : t("fields.file.hint")
           }
           guidanceText={getGuidanceText("file")}
         >
           <input
             id="post-file"
-            name="file"
             type="file"
+            multiple
             accept=".md,text/markdown"
             className={form_styles.input}
             aria-describedby={getDescribedBy("post-file", true)}
             {...getControlState("file")}
             onChange={(event) => {
-              updateField("file", event.target.files?.[0] ?? null);
-              leaveField("file");
+              pick_files(event.target.files);
+              // Cleared so picking the same files again still fires a change; the list below shows what is picked.
+              event.target.value = "";
             }}
           />
         </PostFormField>
+        <div className={form_styles.field}>
+          <label htmlFor="post-folder" className={form_styles.label}>
+            {t("fields.file.folderLabel")}
+          </label>
+          <input
+            id="post-folder"
+            type="file"
+            {...FOLDER_INPUT_PROPS}
+            className={form_styles.input}
+            aria-describedby="post-folder-hint"
+            onChange={(event) => {
+              pick_files(event.target.files);
+              event.target.value = "";
+            }}
+          />
+          <p id="post-folder-hint" className={form_styles.hint}>
+            {t("fields.file.folderHint")}
+          </p>
+        </div>
+        {picked_files && (
+          <fieldset className={styles.files}>
+            <legend className={form_styles.label}>{t("fields.file.mainLegend")}</legend>
+            <p className={form_styles.hint}>{t("fields.file.mainHint")}</p>
+            <ul className={styles.fileList}>
+              {picked_files.items.map((item) =>
+                item.path.includes("/") ? (
+                  <li key={item.path} className={styles.fileItem}>
+                    {/* Only a file at the top of the folder can be the main file; these keep their place. */}
+                    <span className={styles.fileSpacer} aria-hidden="true" />
+                    <code className={styles.filePath}>{item.path}</code>
+                    <span className={styles.fileSize}>{format_size(item.file.size)}</span>
+                  </li>
+                ) : (
+                  <li key={item.path} className={styles.fileItem}>
+                    <input
+                      id={`post-entry-${item.path}`}
+                      type="radio"
+                      name="post-entry"
+                      checked={picked_files.entry_path === item.path}
+                      onChange={() => choose_entry(item.path)}
+                    />
+                    <label htmlFor={`post-entry-${item.path}`} className={styles.filePath}>
+                      <code>{item.path}</code>
+                    </label>
+                    <span className={styles.fileSize}>{format_size(item.file.size)}</span>
+                  </li>
+                ),
+              )}
+            </ul>
+            {skipped_files.length > 0 && (
+              <p className={form_styles.hint}>
+                {t("fields.file.skipped", { count: skipped_files.length, paths: skipped_files.join(", ") })}
+              </p>
+            )}
+            <button type="button" className={styles.clearFiles} onClick={clear_files}>
+              {t("fields.file.clear")}
+            </button>
+          </fieldset>
+        )}
       </fieldset>
 
       {!is_revision && (

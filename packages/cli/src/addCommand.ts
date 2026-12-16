@@ -1,5 +1,5 @@
 import { UserError, type CommandContext } from "./context.js";
-import { install_prompt } from "./install.js";
+import { download_extra_files, install_prompt, report_stale_files } from "./install.js";
 import type { Tool } from "./kinds.js";
 import { read_lockfile, write_lockfile } from "./lockfile.js";
 import { resolve_inside_root } from "./paths.js";
@@ -49,11 +49,19 @@ export async function add_command(context: CommandContext, slug: string, options
     plan = plan_custom_path(options.path);
   }
   if (options.path !== undefined) plan = plan_custom_path(options.path);
+  // An agents folder reads every .md in it as an agent, so a folder's other files can't go there by default.
+  if (details.kind === "agent" && details.extraFiles.length > 0 && options.path === undefined) {
+    throw new UserError(
+      `"${slug}" is an agent with ${details.extraFiles.length} other file${details.extraFiles.length === 1 ? "" : "s"}, which can't go in ${tool}'s agents folder. Use --path <file> to choose where it goes; its other files go beside it.`,
+    );
+  }
   const content = await client.get_prompt_file(slug);
+  const extra_files = await download_extra_files(context, slug, details);
   const result = await install_prompt({
     root,
     details,
     content,
+    extra_files,
     tool,
     plan,
     assume_yes: options.yes,
@@ -63,9 +71,12 @@ export async function add_command(context: CommandContext, slug: string, options
   lock.prompts[slug] = result.entry;
   await write_lockfile(root, lock);
 
+  const others = details.extraFiles.length;
+  const with_others = others > 0 ? ` with ${others} other file${others === 1 ? "" : "s"} beside it` : "";
   log(
     result.wrote_file
-      ? `Installed ${slug} v${details.version} (${details.kind}) to ${plan.file}.`
-      : `${slug} v${details.version} is already in ${plan.file}.`,
+      ? `Installed ${slug} v${details.version} (${details.kind}) to ${plan.file}${with_others}.`
+      : `${slug} v${details.version} is already in ${plan.file}${with_others}.`,
   );
+  report_stale_files(context, slug, result);
 }
