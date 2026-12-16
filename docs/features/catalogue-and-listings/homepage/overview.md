@@ -17,5 +17,5 @@ The landing page renders inside `RouteIndexLayout` (`home.md`) as six sections:
 
 - `list_popular_prompts(locale)` calls `public.popular_prompts(p_limit: 6)` inside `"use cache"` (`POSTED_PROMPTS_TAG`, `cacheLife("hours")`).
 - **Ranking order:** Approved posts sorted by exact average stars (`rating_sum / rating_count`) descending, then `created_at` descending for ties and unrated posts.
-- `FeaturedPromptGrid` provides client-side category filtering across `all`, `ux-ui`, `frontend`, and `code-conventions` using `aria-pressed` attributes.
+- `FeaturedPromptGrid` provides client-side category filtering using `aria-pressed` attributes: `all`, then only the categories (in `promptCategories` order) that at least one card has.
 - Card copy (`title`, `summary`) uses the reader's saved machine translation when available.

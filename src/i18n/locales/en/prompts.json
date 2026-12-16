@@ -3,7 +3,9 @@
     "categories": {
       "ux-ui": "UX/UI",
       "frontend": "Frontend",
-      "code-conventions": "Code conventions"
+      "code-conventions": "Code conventions",
+      "software-architecture": "Software architecture",
+      "backend": "Backend"
     },
     "card": {
       "testedWith": "Tested with",

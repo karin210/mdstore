@@ -4,9 +4,9 @@ import type { Messages } from "@/i18n/messages";
 /** Stable category ids; their labels live in the catalogue under `prompts.categories.<id>`. */
 /**
  * The categories a listing is filed under (one each). The posted_prompts and prompt_revisions category checks
- * keep the same list (latest: 20261125010000_ux_ui_and_code_conventions_categories.sql).
+ * keep the same list (latest: 20261216000000_add_architecture_and_backend_categories.sql).
  */
-export const promptCategories = ["ux-ui", "frontend", "code-conventions"] as const;
+export const promptCategories = ["ux-ui", "frontend", "code-conventions", "software-architecture", "backend"] as const;
 
 export type PromptCategory = (typeof promptCategories)[number];
 

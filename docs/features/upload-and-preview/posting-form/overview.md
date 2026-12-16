@@ -6,7 +6,7 @@
 
 - Shared rules in `promptPost.ts` check:
   - `kind`: `"prompt" | "skill" | "agent"`
-  - `category`: `"ux-ui" | "frontend" | "code-conventions"`
+  - `category`: `"ux-ui" | "frontend" | "code-conventions" | "software-architecture" | "backend"`
   - `title` (3–80 chars), `tagline` (10–140 chars), `summary` (20–400 chars)
   - `meantFor` (1–6 items, max 60 chars each), `highlights` (1–7 items, max 160 chars each), `usageSteps` (1–8 items, max 300 chars each)
   - `file`: `.md` file up to 200 KB (`MAX_FILE_BYTES`), non-empty UTF-8

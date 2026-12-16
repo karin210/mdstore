@@ -26,7 +26,7 @@ Lists all catalogue and approved posted prompts as summaries, optionally filtere
 
 - **Query parameters** (`list_query_schema` in `route.ts`, `z.strictObject`):
   - `q` (optional): string, trimmed, max 100 chars. Matched case-insensitively against `slug`, `title`, `tagline`, `fileName`, and `author`.
-  - `category` (optional): one of `promptCategories` (`"ux-ui" | "frontend" | "code-conventions"` in [`src/data/prompts.ts`](../../src/data/prompts.ts)).
+  - `category` (optional): one of `promptCategories` (`"ux-ui" | "frontend" | "code-conventions" | "software-architecture" | "backend"` in [`src/data/prompts.ts`](../../src/data/prompts.ts)).
   - Unknown query parameters are rejected (`strictObject`).
 - **Headers / Cookies:** None required.
 - **Success (`200 OK`):**
@@ -37,7 +37,7 @@ Lists all catalogue and approved posted prompts as summaries, optionally filtere
         "slug": "string",
         "title": "string",
         "tagline": "string",
-        "category": "ux-ui | frontend | code-conventions",
+        "category": "ux-ui | frontend | code-conventions | software-architecture | backend",
         "kind": "prompt | skill | agent",
         "version": "string",
         "priceUsd": 0,

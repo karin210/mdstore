@@ -32,7 +32,7 @@ Returns one prompt's metadata, rating, and (for free prompts) the per-request SH
     "slug": "string",
     "title": "string",
     "tagline": "string",
-    "category": "ux-ui | frontend | code-conventions",
+    "category": "ux-ui | frontend | code-conventions | software-architecture | backend",
     "kind": "prompt | skill | agent",
     "version": "string",
     "priceUsd": 0,
