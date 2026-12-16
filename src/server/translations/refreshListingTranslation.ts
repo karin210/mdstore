@@ -1,4 +1,5 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ListingText } from "@/lib/translations/listingTranslations";
 import { logServerError } from "@/server/logServerError";
 import { to_output_examples } from "@/server/prompts/outputExamples";
@@ -21,14 +22,15 @@ interface RevisionTextRow {
 
 /**
  * Translates the live revision of a posted listing and saves it (save_listing_translations), as the signed-in
- * visitor: an admin, or an author translating their own live post. Leaves refreshing the cached pages to the
+ * visitor: an admin, or an author translating their own live post. A staff endpoint passes `client`, the client that
+ * acts as the admin whose token it received, since it has no session cookies. Leaves refreshing the cached pages to the
  * caller, which knows whether it may use updateTag (a Server Action) or only revalidateTag (inside after()).
  * Never throws: failures are logged and the listing keeps showing its original text.
  */
-export async function refresh_listing_translation(slug: string): Promise<TranslationOutcome> {
+export async function refresh_listing_translation(slug: string, client?: SupabaseClient): Promise<TranslationOutcome> {
   if (!translations_configured()) return "notConfigured";
   if (!SLUG_PATTERN.test(slug)) return "notFound";
-  const supabase = await createServerSupabase();
+  const supabase = client ?? (await createServerSupabase());
   if (!supabase) return "notConfigured";
 
   try {
