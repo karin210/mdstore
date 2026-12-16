@@ -33,7 +33,7 @@ Four parts, each in its own place:
 1. **Data.** Every listing has a `kind` and a `version`, in the catalogue (`src/data/prompts.ts`) and in the `posted_prompts` table.
 2. **Public API.** Three read-only route handlers under `src/app/api/v1/prompts/` serve listings, metadata and free files. The shared mapping lives in `src/server/prompts/promptApi.ts`.
 3. **CLI.** The `mdstore` package in `packages/cli`, an npm workspace of this repo.
-4. **Site.** Free skill and agent listing pages show `npx mdstore add <slug>` under the purchase card; prompt pages show only the download.
+4. **Site.** Free skill and agent listing pages can show `npx mdstore add <slug>` under the purchase card (prompt pages show only the download). The line is hidden for now (`SHOW_CLI_COMMAND = false` in `PromptListing`): the unscoped `mdstore` name on npm belongs to an unrelated package, so the CLI needs a scoped name and a publish first.
 
 ## 1. Data: kind and version
 

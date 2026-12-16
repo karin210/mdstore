@@ -4,7 +4,7 @@
 
 1. **Apply pending database migrations** (`npm run db:push -- --remote` and `npm run db:types`) so production DB has `version`, `agent` kind, collaborative reviews, test runs, and translations.
 2. **Verify Vercel file tracing** for `./content/prompts/**/*` if catalogue listings are added.
-3. **npm package setup:** Confirm `mdstore` availability (or choose `@scope/mdstore`), choose a license (currently `"UNLICENSED"` in `packages/cli/package.json`), fill `repository`/`homepage`/`keywords`, and add a `prepublishOnly` build+test script.
+3. **npm package setup:** The unscoped `mdstore` name is taken on npm by an unrelated package, so choose a scoped name (`@scope/mdstore`) and update every `npx mdstore` mention; then turn `SHOW_CLI_COMMAND` back on in `PromptListing` so listing pages show the command again. Also choose a license (currently `"UNLICENSED"` in `packages/cli/package.json`), fill `repository`/`homepage`/`keywords`, and add a `prepublishOnly` build+test script.
 
 ## Open Decisions
 

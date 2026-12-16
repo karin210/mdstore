@@ -10,7 +10,7 @@
 
 ## Primary User Goals
 
-1. **Discover & evaluate prompts:** Browse popular/filtered listings, inspect output screenshots (`OutputExamples`), check staff-measured `TestedModels` + `UsagePerformance`, read the rendered `.md` file, and download or install via `npx mdstore add <slug>`.
+1. **Discover & evaluate prompts:** Browse popular/filtered listings, inspect output screenshots (`OutputExamples`), check staff-measured `TestedModels` + `UsagePerformance`, read the rendered `.md` file, and download it (installing with `npx mdstore add <slug>` is hidden until the CLI is on npm).
 2. **Author & refine prompts:** Submit `.md` files and output screenshots from `/upload`, inspect live formatting in `/upload/preview`, and collaborate through pull-request-style reviews (`/prompts/[slug]/review`).
 3. **Curate & verify (staff/admins):** Review queue (`/reviews`), suggest line edits, publish empirical test runs, translate listings/files, and approve revisions.
 

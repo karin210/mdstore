@@ -14,6 +14,12 @@ import type { ListingEmptyField, PromptListingView } from "@/lib/promptView";
 import styles from "@/components/prompt-detail/shared/PromptDetail.module.css";
 import utility_styles from "@/styles/utilities.module.css";
 
+/**
+ * Whether free skill and agent listings show the `npx mdstore add <slug>` line. Off until the CLI is published to npm:
+ * the unscoped `mdstore` name there belongs to an unrelated package, so the command would run someone else's code.
+ */
+const SHOW_CLI_COMMAND = false;
+
 interface PromptListingProps {
   prompt: PromptListingView;
   /** The category's label, already translated (catalogue and posts store an id; the preview may have none yet). */
@@ -164,8 +170,8 @@ export function PromptListing({
                 ? t("purchase.freeFolderNote", { count: extra_files.length })
                 : t("purchase.freeNote")}
             </p>
-            {/* The CLI installs skills and agents; a prompt is copied or downloaded. */}
-            {prompt.kind !== "prompt" && (
+            {/* The CLI installs skills and agents; a prompt is copied or downloaded. Hidden until it is on npm. */}
+            {SHOW_CLI_COMMAND && prompt.kind !== "prompt" && (
               <p className={styles.note}>
                 <InlineCode text={t("purchase.cliNote", { command: `npx mdstore add ${prompt.slug}` })} />
               </p>

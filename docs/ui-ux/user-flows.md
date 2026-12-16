@@ -4,7 +4,7 @@
 
 - **Goal:** Evaluate a prompt's real output and cost, then download or install it.
 - **Entry:** `/` (`PopularPrompts`) -> `/prompts/[slug]`.
-- **Steps:** Filter by category (`FeaturedPromptGrid`) -> open listing -> view `OutputExamples` (click thumbnail for `OutputExampleLightbox`) -> review `TestedModels` & `UsagePerformance` -> read `MarkdownFile` -> click download (`/prompts/[slug]/download`) or copy `npx mdstore add <slug>` (for skills/agents).
+- **Steps:** Filter by category (`FeaturedPromptGrid`) -> open listing -> view `OutputExamples` (click thumbnail for `OutputExampleLightbox`) -> review `TestedModels` & `UsagePerformance` -> read `MarkdownFile` -> click download (`/prompts/[slug]/download`) (the `npx mdstore add <slug>` line for skills/agents is hidden until the CLI is on npm).
 - **States:** `PromptDetailSkeleton` while loading; empty `OutputExamples` shows placeholders; empty `TestedModels` shows untested note; unknown slug shows `404.md`.
 
 ## 2. Sign Up / Sign In & Manage Account
